@@ -3,6 +3,7 @@
 A redesign concept for the Kutitap Collective website, built with Next.js, Motion (animations) and Supabase (content + admin).
 
 - `/` – About-first landing: who Kutitap is, its programmes, what it does, moments, events, talent and a contact form
+- `/programmes/[slug]` – A page for each programme (Mother Tony's Store, Alliance de GTK + Lakas ng Lima, Weekend Palooza, and coming-soon pages for Izar Connect Institute, Homing Heroes Mission and Elite Media Mentors Guild)
 - `/join` – Apply as a streamer, brand enquiry or contact
 - `/admin` – Team-only: inbox of form messages, and editing of events, programmes, talent and homepage text
 

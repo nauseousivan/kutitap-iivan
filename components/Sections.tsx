@@ -63,7 +63,7 @@ export function Programmes({ items }: { items: Programme[] }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 640 }}>
           <Reveal><span className="eyebrow"><Star size={14} /> Many faces, one heart</span></Reveal>
           <Reveal delay={.05}><h2 className="h2">Our programmes</h2></Reveal>
-          <Reveal delay={.1}><p className="lead">Tap one to see what it does.</p></Reveal>
+          <Reveal delay={.1}><p className="lead">Tap one for a quick look, then open its page.</p></Reveal>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 28 }}>
           {items.map((p, i) => (
@@ -103,7 +103,8 @@ export function Programmes({ items }: { items: Programme[] }) {
                 <p style={{ margin: 0, fontSize: 18, fontWeight: 500 }}>{open.tagline}</p>
                 <p className="lead" style={{ fontSize: 17 }}>{open.description}</p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-                  {open.link_url && <a href={open.link_url} target="_blank" rel="noreferrer" className="btn btn-dark">{open.link_label ?? 'Visit'}</a>}
+                  <a href={`/programmes/${open.slug}`} className="btn btn-dark">Open {open.name}</a>
+                  {open.link_url && <a href={open.link_url} target="_blank" rel="noreferrer" className="btn btn-light">{open.link_label ?? 'Visit'}</a>}
                   <button className="btn btn-light" onClick={() => setOpen(null)}>Close</button>
                 </div>
               </div>
