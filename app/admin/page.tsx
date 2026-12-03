@@ -1,0 +1,244 @@
+'use client';
+import { AnimatePresence, motion } from 'motion/react';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { hasSupabase, supabase } from '@/lib/db';
+import { seedEvents, seedHome, seedProgrammes, seedTalent, type Message } from '@/lib/data';
+import { Logo } from '@/components/Nav';
+
+type Row = Record<string, unknown> & { id: string };
+type Field = { key: string; label: string; type?: 'text' | 'textarea' | 'number' | 'bool' | 'select' | 'image' | 'color'; options?: string[] };
+
+const IMAGES = ['/img/hl-22.jpg', '/img/hl-group4.jpg', '/img/hl-22-t0.jpg', '/img/hl-22-t1.jpg', '/img/hl-22-t2.jpg', '/img/hl-22-t3.jpg', '/img/hl-group4-t0.jpg', '/img/hl-group4-t2.jpg', '/img/team-0.jpg', '/img/team-1.jpg', '/img/team-2.jpg', '/img/team-3.jpg', '/img/sp-1.jpg', '/img/sp-2.jpg', '/img/cap-42.jpg', '/img/livestreaming.jpg', '/img/streamer-live.jpg', '/img/mlbb.jpg', '/img/party.jpg', '/img/gtk-logo.png', '/img/mothertony-logo.jpg'];
+
+const TABLES: Record<string, { label: string; fields: Field[]; seed: Row[]; title: string }> = {
+  events: { label: 'Events', title: 'title', seed: seedEvents as unknown as Row[], fields: [
+    { key: 'title', label: 'Title' }, { key: 'date_label', label: 'Date (as shown)' }, { key: 'location', label: 'Location' },
+    { key: 'status', label: 'Status', type: 'select', options: ['upcoming', 'past'] }, { key: 'description', label: 'Description', type: 'textarea' },
+    { key: 'image_url', label: 'Image', type: 'image' }, { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
+  programmes: { label: 'Programmes', title: 'name', seed: seedProgrammes as unknown as Row[], fields: [
+    { key: 'name', label: 'Name' }, { key: 'slug', label: 'Short id (no spaces)' }, { key: 'kind', label: 'Type' }, { key: 'tagline', label: 'Tagline' },
+    { key: 'description', label: 'Description', type: 'textarea' }, { key: 'color', label: 'Colour', type: 'color' }, { key: 'image_url', label: 'Image', type: 'image' },
+    { key: 'link_url', label: 'Link URL' }, { key: 'link_label', label: 'Link button text' }, { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
+  talent: { label: 'Talent', title: 'name', seed: seedTalent as unknown as Row[], fields: [
+    { key: 'name', label: 'Name' }, { key: 'handle', label: 'Kumu handle' }, { key: 'platform', label: 'Platform' }, { key: 'category', label: 'Category' },
+    { key: 'bio', label: 'Short bio', type: 'textarea' }, { key: 'image_url', label: 'Photo', type: 'image' }, { key: 'live', label: 'Show as live', type: 'bool' },
+    { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
+};
+const HOME_FIELDS: Field[] = [
+  { key: 'hero_eyebrow', label: 'Hero label' }, { key: 'hero_title', label: 'Hero headline' }, { key: 'hero_text', label: 'Hero text', type: 'textarea' },
+  { key: 'who_title', label: 'Who we are: label' }, { key: 'who_text', label: 'Who we are: text', type: 'textarea' }, { key: 'mission_text', label: 'Mission', type: 'textarea' },
+  { key: 'next_title', label: "What's next: label" }, { key: 'next_text', label: "What's next: text", type: 'textarea' },
+];
+
+export default function Admin() {
+  const sb = supabase();
+  const [user, setUser] = useState<string | null>(hasSupabase ? null : 'demo');
+  const [checking, setChecking] = useState(hasSupabase);
+  const [tab, setTab] = useState<'inbox' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
+
+  useEffect(() => {
+    if (!sb) return;
+    sb.auth.getSession().then(({ data }) => { setUser(data.session?.user.email ?? null); setChecking(false); });
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setUser(s?.user.email ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, [sb]);
+
+  if (checking) return <Shell><p className="lead">Loading…</p></Shell>;
+  if (!user) return <Login />;
+
+  return (
+    <Shell user={user} onSignOut={sb ? () => sb.auth.signOut() : undefined}>
+      {!hasSupabase && <div style={{ padding: '14px 18px', borderRadius: 16, background: '#FFF4D1', fontSize: 15, lineHeight: 1.5 }}><strong>Demo mode.</strong> Supabase isn&apos;t connected yet, so changes here are not saved after you refresh. Add the Supabase keys in Vercel to make the admin live.</div>}
+      <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: 'rgba(18,18,40,.07)', alignSelf: 'flex-start', flexWrap: 'wrap' }}>
+        {([['inbox', 'Inbox'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{ position: 'relative', border: 0, background: 'transparent', padding: '10px 18px', borderRadius: 999, cursor: 'pointer', fontWeight: 600, fontSize: 15, color: 'var(--ink)' }}>
+            {tab === k && <motion.span layoutId="admintab" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#fff', boxShadow: 'var(--shadow)' }} />}
+            <span style={{ position: 'relative' }}>{l}</span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .18 }}>
+          {tab === 'inbox' && <Inbox />}
+          {tab === 'home' && <HomeEditor />}
+          {(tab === 'events' || tab === 'programmes' || tab === 'talent') && <TableEditor table={tab} />}
+        </motion.div>
+      </AnimatePresence>
+    </Shell>
+  );
+}
+
+function Shell({ children, user, onSignOut }: { children: React.ReactNode; user?: string; onSignOut?: () => void }) {
+  return (
+    <main style={{ minHeight: '100vh', padding: '24px 0 80px' }}>
+      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href="/" style={{ textDecoration: 'none' }}><Logo /></Link><span style={{ fontSize: 14, color: 'var(--muted)' }}>Admin</span></span>
+          {user && <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}><span style={{ color: 'var(--muted)' }}>{user === 'demo' ? 'Demo' : user}</span>{onSignOut && <button className="btn btn-light" style={{ minHeight: 40 }} onClick={onSignOut}>Sign out</button>}</span>}
+        </header>
+        {children}
+      </div>
+    </main>
+  );
+}
+
+function Login() {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  async function go(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true); setErr('');
+    const { error } = await supabase()!.auth.signInWithPassword({ email: String(fd.get('email')), password: String(fd.get('password')) });
+    setBusy(false); if (error) setErr('That email and password did not match an admin account.');
+  }
+  return (
+    <Shell>
+      <motion.form onSubmit={go} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ width: 'min(420px, 100%)', margin: '8vh auto 0', padding: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>Sign in</h1>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>For the Kutitap team only.</p>
+        <label className="field">Email<input className="input" name="email" type="email" autoComplete="username" required /></label>
+        <label className="field">Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
+        {err && <p role="alert" style={{ margin: 0, color: '#B0135F', fontWeight: 600, fontSize: 14 }}>{err}</p>}
+        <button className="btn btn-dark" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      </motion.form>
+    </Shell>
+  );
+}
+
+const demoMessages: Message[] = [
+  { id: 'm1', created_at: '2026-12-03T10:00:00Z', kind: 'streamer', name: 'Sample applicant', email: 'sample@example.com', details: { platform: 'Kumu', category: 'Gaming' }, message: 'Example message so you can see how the inbox looks.', status: 'new' },
+];
+
+function Inbox() {
+  const sb = supabase();
+  const [rows, setRows] = useState<Message[]>(sb ? [] : demoMessages);
+  const [filter, setFilter] = useState<'all' | Message['kind']>('all');
+  const load = useCallback(async () => { if (!sb) return; const { data } = await sb.from('messages').select('*').order('created_at', { ascending: false }); setRows((data ?? []) as Message[]); }, [sb]);
+  useEffect(() => { load(); }, [load]);
+  async function mark(m: Message, status: 'new' | 'read') { setRows((r) => r.map((x) => x.id === m.id ? { ...x, status } : x)); if (sb) await sb.from('messages').update({ status }).eq('id', m.id); }
+  async function del(m: Message) { if (!confirm(`Delete the message from ${m.name}? This cannot be undone.`)) return; setRows((r) => r.filter((x) => x.id !== m.id)); if (sb) await sb.from('messages').delete().eq('id', m.id); }
+  const list = rows.filter((r) => filter === 'all' || r.kind === filter);
+  const label = { streamer: 'Streamer', brand: 'Brand', hello: 'Hello' };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {(['all', 'streamer', 'brand', 'hello'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={'btn ' + (filter === f ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>{f === 'all' ? `All (${rows.length})` : label[f]}</button>)}
+        <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14 }} onClick={load}>Refresh</button>
+      </div>
+      {list.length === 0 && <div className="card" style={{ padding: 28, color: 'var(--muted)' }}>No messages yet. New applications and enquiries from the site will appear here.</div>}
+      {list.map((m) => (
+        <motion.article layout key={m.id} className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 10, borderLeft: m.status === 'new' ? '0' : undefined, opacity: m.status === 'read' ? .75 : 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              {m.status === 'new' && <span style={{ width: 9, height: 9, borderRadius: 9, background: 'var(--iris)' }} aria-label="New" />}
+              <strong style={{ fontSize: 17, fontWeight: 600 }}>{m.name}</strong>
+              <span style={{ fontSize: 13, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: 'var(--bg)' }}>{label[m.kind]}</span>
+            </span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{new Date(m.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+          </div>
+          <a href={`mailto:${m.email}`} style={{ fontSize: 15 }}>{m.email}</a>
+          {Object.keys(m.details || {}).length > 0 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.entries(m.details).map(([k, v]) => <span key={k} style={{ fontSize: 13, padding: '5px 10px', borderRadius: 10, background: 'var(--bg)' }}>{k}: {v}</span>)}</div>}
+          {m.message && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{m.message}</p>}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="btn btn-light" style={{ minHeight: 38, fontSize: 14 }} onClick={() => mark(m, m.status === 'new' ? 'read' : 'new')}>{m.status === 'new' ? 'Mark as read' : 'Mark as new'}</button>
+            <button className="btn btn-light" style={{ minHeight: 38, fontSize: 14, color: '#B0135F' }} onClick={() => del(m)}>Delete</button>
+          </div>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+
+function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange: (v: unknown) => void }) {
+  if (f.type === 'textarea') return <label className="field" style={{ gridColumn: '1 / -1' }}>{f.label}<textarea className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} /></label>;
+  if (f.type === 'bool') return <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, fontWeight: 600 }}><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} style={{ width: 20, height: 20 }} />{f.label}</label>;
+  if (f.type === 'number') return <label className="field">{f.label}<input className="input" type="number" value={Number(value ?? 0)} onChange={(e) => onChange(Number(e.target.value))} /></label>;
+  if (f.type === 'select') return <label className="field">{f.label}<select className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select></label>;
+  if (f.type === 'color') return <label className="field">{f.label}<input className="input" type="color" value={String(value ?? '#5050F0')} onChange={(e) => onChange(e.target.value)} style={{ padding: 4 }} /></label>;
+  if (f.type === 'image') return (
+    <label className="field" style={{ gridColumn: '1 / -1' }}>{f.label}
+      <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        {value ? <img src={String(value)} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'cover' }} /> : null}
+        <input className="input" style={{ flex: 1 }} list="kt-images" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} placeholder="/img/… or an https:// image link" />
+      </span>
+      <datalist id="kt-images">{IMAGES.map((i) => <option key={i} value={i} />)}</datalist>
+    </label>
+  );
+  return <label className="field">{f.label}<input className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} /></label>;
+}
+
+function TableEditor({ table }: { table: 'events' | 'programmes' | 'talent' }) {
+  const sb = supabase(); const cfg = TABLES[table];
+  const [rows, setRows] = useState<Row[]>(sb ? [] : cfg.seed);
+  const [edit, setEdit] = useState<Row | null>(null);
+  const [msg, setMsg] = useState('');
+  const load = useCallback(async () => { if (!sb) return; const { data } = await sb.from(table).select('*').order('sort'); setRows((data ?? []) as Row[]); }, [sb, table]);
+  useEffect(() => { load(); }, [load]);
+  function blank(): Row { const r: Row = { id: '' }; cfg.fields.forEach((f) => { r[f.key] = f.type === 'bool' ? true : f.type === 'number' ? rows.length + 1 : f.type === 'select' ? f.options![0] : ''; }); return r; }
+  async function save() {
+    if (!edit) return; const { id, ...rest } = edit;
+    if (sb) {
+      const res = id ? await sb.from(table).update(rest).eq('id', id) : await sb.from(table).insert(rest);
+      if (res.error) { setMsg('Could not save: ' + res.error.message); return; }
+      await load();
+    } else {
+      setRows((r) => id ? r.map((x) => x.id === id ? edit : x) : [...r, { ...edit, id: 'local-' + Date.now() }]);
+    }
+    setEdit(null); setMsg('Saved.'); setTimeout(() => setMsg(''), 2000);
+  }
+  async function del(r: Row) { if (!confirm(`Delete "${String(r[cfg.title])}"? This cannot be undone.`)) return; if (sb) { await sb.from(table).delete().eq('id', r.id); await load(); } else setRows((x) => x.filter((y) => y.id !== r.id)); }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <button className="btn btn-dark" style={{ minHeight: 42 }} onClick={() => setEdit(blank())}>Add {cfg.label.toLowerCase().replace(/s$/, '')}</button>
+        {msg && <span role="status" style={{ fontSize: 14, fontWeight: 600 }}>{msg}</span>}
+      </div>
+      {rows.length === 0 && <div className="card" style={{ padding: 28, color: 'var(--muted)' }}>Nothing here yet. The site is showing its built-in content until you add some.</div>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 14 }}>
+        {rows.map((r) => (
+          <motion.div layout key={r.id} className="card" style={{ padding: 14, display: 'flex', gap: 14, alignItems: 'center', opacity: r.visible === false ? .55 : 1 }}>
+            {r.image_url ? <img src={String(r.image_url)} alt="" style={{ width: 64, height: 64, borderRadius: 16, objectFit: 'cover', flexShrink: 0 }} /> : null}
+            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <strong style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(r[cfg.title])}</strong>
+              <span style={{ fontSize: 13, color: 'var(--muted)' }}>{r.visible === false ? 'Hidden' : 'Shown'}{r.status ? ` · ${r.status}` : ''}</span>
+            </span>
+            <button className="btn btn-light" style={{ minHeight: 38, fontSize: 14 }} onClick={() => setEdit({ ...r })}>Edit</button>
+            <button className="btn btn-light" aria-label={`Delete ${String(r[cfg.title])}`} style={{ minHeight: 38, fontSize: 14, color: '#B0135F' }} onClick={() => del(r)}>Delete</button>
+          </motion.div>
+        ))}
+      </div>
+      <AnimatePresence>
+        {edit && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEdit(null)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(18,18,40,.45)', display: 'flex', justifyContent: 'flex-end' }}>
+            <motion.div role="dialog" aria-modal="true" aria-label="Edit" onClick={(e) => e.stopPropagation()} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 300, damping: 34 }}
+              style={{ width: 'min(560px, 100%)', height: '100%', overflowY: 'auto', background: 'var(--bg)', padding: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <h2 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>{edit.id ? 'Edit' : 'Add'} {cfg.label.toLowerCase().replace(/s$/, '')}</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+                {cfg.fields.map((f) => <FieldInput key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit({ ...edit, [f.key]: v })} />)}
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 8 }}><button className="btn btn-dark" onClick={save}>Save</button><button className="btn btn-light" onClick={() => setEdit(null)}>Cancel</button></div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function HomeEditor() {
+  const sb = supabase();
+  const [vals, setVals] = useState<Record<string, string>>({ ...seedHome });
+  const [msg, setMsg] = useState('');
+  useEffect(() => { if (!sb) return; sb.from('site_content').select('key,value').then(({ data }) => { const v: Record<string, string> = { ...seedHome }; (data ?? []).forEach((r: { key: string; value: string }) => { v[r.key] = r.value; }); setVals(v); }); }, [sb]);
+  async function save() {
+    if (sb) { const { error } = await sb.from('site_content').upsert(Object.entries(vals).map(([key, value]) => ({ key, value }))); if (error) { setMsg('Could not save: ' + error.message); return; } }
+    setMsg(sb ? 'Saved. The site updates within a minute.' : 'Saved in demo mode (not stored).'); setTimeout(() => setMsg(''), 3000);
+  }
+  return (
+    <div className="card" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+        {HOME_FIELDS.map((f) => <FieldInput key={f.key} f={f} value={vals[f.key]} onChange={(v) => setVals({ ...vals, [f.key]: String(v) })} />)}
+      </div>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><button className="btn btn-dark" onClick={save}>Save changes</button>{msg && <span role="status" style={{ fontSize: 14, fontWeight: 600 }}>{msg}</span>}</div>
+    </div>
+  );
+}
