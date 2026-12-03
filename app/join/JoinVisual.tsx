@@ -1,13 +1,17 @@
 'use client';
-import { motion } from 'motion/react';
-const pics = ['/img/team-0.jpg', '/img/hl-22-t1.jpg', '/img/team-3.jpg'];
+import { useRef } from 'react';
+import Sticker from '@/components/Sticker';
+const pics = [
+  { src: '/img/st/face-1.jpg', l: '0%', t: 30, r: -8 }, { src: '/img/st/face-2.jpg', l: '30%', t: 0, r: 4 }, { src: '/img/st/face-3.jpg', l: '60%', t: 40, r: -3 },
+];
 export default function JoinVisual() {
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div style={{ position: 'relative', height: 360, marginTop: 10 }} aria-hidden="true">
+    <div ref={box} style={{ position: 'relative', height: 300, marginTop: 10 }} aria-hidden="true">
       {pics.map((p, i) => (
-        <motion.img key={p} src={p} alt="" initial={{ opacity: 0, y: 40, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-8, 3, -2][i] }}
-          transition={{ delay: 0.2 + i * 0.12, type: 'spring', stiffness: 140, damping: 16 }} whileHover={{ rotate: 0, scale: 1.04, zIndex: 5 }}
-          style={{ position: 'absolute', left: `${i * 26}%`, top: i === 1 ? 0 : 40, width: '46%', height: 300, objectFit: 'cover', borderRadius: 26, boxShadow: '0 24px 48px rgba(18,18,40,.2)', border: '5px solid #fff' }} />
+        <div key={p.src} style={{ position: 'absolute', left: p.l, top: p.t }}>
+          <Sticker src={p.src} w="clamp(120px, 13vw, 190px)" h="clamp(140px, 15vw, 220px)" rotate={p.r} drag bounds={box} delay={0.3 + i * 0.1} />
+        </div>
       ))}
     </div>
   );

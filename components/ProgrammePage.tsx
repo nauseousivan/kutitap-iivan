@@ -1,73 +1,77 @@
 'use client';
 import Link from 'next/link';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 import type { Programme } from '@/lib/data';
 import type { Block, Detail } from '@/lib/details';
 import { supabase } from '@/lib/db';
-import { Reveal } from './Sections';
+import { Reveal, Sheet } from './Sections';
+import Sticker from './Sticker';
 import { Star } from './Nav';
 
 export default function ProgrammePage({ p, d, others }: { p: Programme; d: Detail; others: Programme[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
-  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+  const ref = useRef<HTMLElement>(null);
+  const still = useReducedMotion();
   const soon = d.status === 'coming-soon';
   return (
     <main>
-      <section ref={ref} style={{ position: 'relative', minHeight: 620, overflow: 'hidden', display: 'flex', alignItems: 'flex-end', background: p.color }}>
-        <motion.img src={d.hero} alt="" style={{ scale, opacity: fade, position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: soon ? 'grayscale(.4) blur(2px)' : undefined }} />
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(18,18,40,.15) 0%, ${p.color}cc 70%, ${p.color} 100%)` }} />
-        <div className="wrap" style={{ position: 'relative', padding: '140px 0 56px', color: '#fff', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href="/#programmes" style={{ textDecoration: 'none', fontSize: 14, fontWeight: 600, padding: '8px 14px', borderRadius: 999, background: 'rgba(255,255,255,.2)', backdropFilter: 'blur(12px)' }}>← Programmes</Link>
-            <span style={{ fontSize: 14, fontWeight: 600, padding: '8px 14px', borderRadius: 999, background: 'rgba(255,255,255,.2)', backdropFilter: 'blur(12px)' }}>{p.kind}</span>
-            {soon && <motion.span animate={{ opacity: [1, .55, 1] }} transition={{ repeat: Infinity, duration: 2 }} style={{ fontSize: 14, fontWeight: 700, padding: '8px 14px', borderRadius: 999, background: '#fff', color: 'var(--ink)' }}>Coming soon</motion.span>}
-          </motion.div>
-          <motion.h1 className="h1" initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 120, damping: 18, delay: .1 }}>{p.name}</motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .35 }} style={{ margin: 0, fontSize: 22, fontWeight: 500 }}>{p.tagline}</motion.p>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }} style={{ margin: 0, fontSize: 18, lineHeight: 1.55, maxWidth: 680, opacity: .92 }}>{p.description}</motion.p>
-          {d.actions && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .55 }} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-            {d.actions.map((a, i) => <a key={a.label} href={a.href} target={a.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="btn" style={{ background: i === 0 ? '#fff' : 'rgba(255,255,255,.18)', color: i === 0 ? 'var(--ink)' : '#fff', backdropFilter: 'blur(12px)' }}>{a.label}</a>)}
-          </motion.div>}
+      <section ref={ref} style={{ position: 'relative', minHeight: '88svh', overflow: 'hidden', paddingTop: 120, paddingBottom: 90, display: 'flex', alignItems: 'center' }}>
+        <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 48, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, position: 'relative', zIndex: 2 }}>
+            <motion.div initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 15, fontWeight: 700 }}>
+              <Link href="/#programmes" style={{ textDecoration: 'none', padding: '8px 16px', borderRadius: 999, boxShadow: 'inset 0 0 0 2px #000' }}>All programmes</Link>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 16px', borderRadius: 999, background: '#fff' }}><span style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />{p.kind}</span>
+              {soon && <motion.span animate={{ rotate: [-2, 2, -2] }} transition={{ repeat: Infinity, duration: 2.4 }} style={{ padding: '8px 16px', borderRadius: 999, background: '#000', color: 'var(--sun)' }}>Coming soon</motion.span>}
+            </motion.div>
+            <motion.h1 className="display" initial={still ? false : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 130, damping: 16, delay: .1 }}
+              style={{ fontSize: 'clamp(56px, 8.4vw, 128px)' }}>{p.name}</motion.h1>
+            <motion.p initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .3 }} style={{ margin: 0, fontSize: 'clamp(20px, 2vw, 26px)', fontWeight: 700, letterSpacing: '-0.01em' }}>{p.tagline}</motion.p>
+            <motion.p className="lead" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .4 }} style={{ fontWeight: 500 }}>{p.description}</motion.p>
+            {d.actions && <motion.div initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 }} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
+              {d.actions.map((a, i) => <a key={a.label} href={a.href} target={a.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className={'btn ' + (i === 0 ? 'btn-dark' : 'btn-outline')}>{a.label}</a>)}
+            </motion.div>}
+          </div>
+          <div style={{ position: 'relative', height: 'clamp(340px, 40vw, 520px)' }}>
+            <div style={{ position: 'absolute', right: '6%', top: 0 }}><Sticker src={d.hero} w="clamp(230px, 26vw, 380px)" h="clamp(270px, 30vw, 440px)" rotate={5} drag bounds={ref} delay={.25} /></div>
+            <div style={{ position: 'absolute', left: '4%', bottom: 0 }}><Sticker src={p.image_url} w="clamp(150px, 15vw, 220px)" h="clamp(150px, 15vw, 220px)" rotate={-8} drag bounds={ref} delay={.4} /></div>
+            <motion.div aria-hidden="true" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 18, ease: 'linear' }} style={{ position: 'absolute', left: '40%', top: '8%' }}><Star size={64} color={p.color} /></motion.div>
+          </div>
         </div>
       </section>
 
-      {d.stats && (
-        <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginTop: -28, position: 'relative' }}>
-          {d.stats.map((s, i) => (
-            <motion.div key={s.label} className="card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .6 + i * .08, type: 'spring', stiffness: 160, damping: 18 }} style={{ padding: '18px 22px' }}>
-              <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>{s.label}</span>
-              <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' }}>{s.value}</div>
-            </motion.div>
-          ))}
+      <Sheet tone="paper" z={2}>
+        {d.stats && (
+          <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, paddingTop: 64 }}>
+            {d.stats.map((s, i) => (
+              <Reveal key={s.label} delay={i * .06}><div className="card" style={{ padding: '18px 22px' }}>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>{s.label}</span>
+                <div style={{ fontSize: 30, fontWeight: 800, fontStretch: '80%', letterSpacing: '-0.03em' }}>{s.value}</div>
+              </div></Reveal>
+            ))}
+          </div>
+        )}
+        <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 96, padding: '80px 0 120px' }}>
+          {d.blocks.map((b, i) => <BlockView key={i} b={b} color={p.color} />)}
+          {soon && <Notify name={p.name} />}
         </div>
-      )}
+      </Sheet>
 
-      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 88, padding: '88px 0 104px' }}>
-        {d.blocks.map((b, i) => <BlockView key={i} b={b} color={p.color} />)}
-        {soon && <Notify name={p.name} color={p.color} />}
-      </div>
-
-      <section style={{ background: '#fff', padding: '72px 0' }}>
-        <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>More from Kutitap</h2>
-          <div className="no-scrollbar" style={{ display: 'flex', gap: 22, overflowX: 'auto', paddingBottom: 6 }}>
-            {others.map((o) => (
-              <motion.div key={o.id} whileHover={{ y: -6 }} whileTap={{ scale: .95 }} style={{ flexShrink: 0 }}>
-                <Link href={`/programmes/${o.slug}`} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: 130, textAlign: 'center' }}>
-                  <span style={{ width: 96, height: 96, borderRadius: 28, overflow: 'hidden', position: 'relative', background: o.color, boxShadow: '0 12px 24px rgba(18,18,40,.14)' }}>
-                    <img src={o.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: .85 }} />
-                    <span style={{ position: 'absolute', inset: 0, background: `linear-gradient(160deg, transparent 30%, ${o.color})` }} />
-                  </span>
-                  <strong style={{ fontSize: 14, fontWeight: 600 }}>{o.name}</strong>
+      <Sheet tone="ink" z={3}>
+        <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 28, padding: '80px 0 60px' }}>
+          <h2 className="h2" style={{ color: 'var(--sun)', fontSize: 'clamp(36px, 4.4vw, 60px)' }}>More from Kutitap</h2>
+          <div className="no-scrollbar" style={{ display: 'flex', gap: 26, overflowX: 'auto', padding: '10px 4px 14px' }}>
+            {others.map((o, i) => (
+              <motion.div key={o.id} whileHover={{ y: -8, rotate: i % 2 ? 3 : -3 }} whileTap={{ scale: .95 }} style={{ flexShrink: 0 }}>
+                <Link href={`/programmes/${o.slug}`} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: 12, width: 180 }}>
+                  <div className="sticker" style={{ width: 180, height: 180 }}><img src={o.image_url} alt="" /></div>
+                  <strong style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em' }}>{o.name}</strong>
+                  <span style={{ fontSize: 14, color: 'rgba(255,255,255,.65)', marginTop: -8 }}>{o.kind}</span>
                 </Link>
               </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </Sheet>
     </main>
   );
 }
@@ -75,7 +79,7 @@ export default function ProgrammePage({ p, d, others }: { p: Programme; d: Detai
 function Head({ title, intro }: { title: string; intro?: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24, maxWidth: 720 }}>
-      <Reveal><h2 className="h2" style={{ fontSize: 'clamp(28px, 3.4vw, 40px)' }}>{title}</h2></Reveal>
+      <Reveal><h2 className="h2" style={{ fontSize: 'clamp(34px, 4.2vw, 58px)' }}>{title}</h2></Reveal>
       {intro && <Reveal delay={.05}><p className="lead">{intro}</p></Reveal>}
     </div>
   );
@@ -93,7 +97,7 @@ function BlockView({ b, color }: { b: Block; color: string }) {
     <section><Head title={b.title} intro={b.intro} />
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 14 }}>
         {b.items.map((it, i) => <li key={it.title}><Reveal delay={i * .07}><div className="card" style={{ padding: 22, height: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <span style={{ width: 36, height: 36, borderRadius: 12, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{i + 1}</span>
+          <span style={{ width: 38, height: 38, borderRadius: 12, background: '#000', color: 'var(--sun)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{i + 1}</span>
           <strong style={{ fontSize: 18, fontWeight: 600 }}>{it.title}</strong><span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--muted)' }}>{it.text}</span></div></Reveal></li>)}
       </ol></section>
   );
@@ -101,13 +105,13 @@ function BlockView({ b, color }: { b: Block; color: string }) {
     <section><Head title={b.title} intro={b.intro} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 170px), 1fr))', gap: 14 }}>
         {b.images.map((src, i) => <motion.div key={src} initial={{ opacity: 0, scale: .9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * .05, type: 'spring', stiffness: 160, damping: 18 }} whileHover={{ scale: 1.03 }}
-          style={{ aspectRatio: '4 / 5', borderRadius: 24, overflow: 'hidden', boxShadow: 'var(--shadow)' }}><img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></motion.div>)}
+          className="sticker" style={{ aspectRatio: '4 / 5', rotate: [-2, 2, -1, 1.5][i % 4] }}><img src={src} alt="" /></motion.div>)}
       </div></section>
   );
   if (b.type === 'people') return (
     <section><Head title={b.title} intro={b.intro} />
       {b.images && <div className="no-scrollbar" style={{ display: 'flex', gap: 14, overflowX: 'auto', marginBottom: 18 }}>
-        {b.images.map((src) => <img key={src} src={src} alt="" style={{ width: 200, height: 240, objectFit: 'cover', borderRadius: 24, flexShrink: 0 }} />)}
+        {b.images.map((src, i) => <div key={src} className="sticker" style={{ width: 200, height: 240, flexShrink: 0, rotate: `${[-3, 2, -2, 3][i % 4]}deg`, margin: '10px 0' }}><img src={src} alt="" /></div>)}
       </div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 10 }}>
         {b.items.map((it, i) => <Reveal key={it.name} delay={i * .04}><div style={{ padding: '14px 18px', borderRadius: 18, background: '#fff', display: 'flex', flexDirection: 'column', gap: 2 }}><strong style={{ fontWeight: 600 }}>{it.name}</strong><span style={{ fontSize: 14, color: 'var(--muted)' }}>{it.role}</span></div></Reveal>)}
@@ -137,7 +141,7 @@ function BlockView({ b, color }: { b: Block; color: string }) {
   );
 }
 
-function Notify({ name, color }: { name: string; color: string }) {
+function Notify({ name }: { name: string }) {
   const [done, setDone] = useState(false), [err, setErr] = useState('');
   async function go(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') || '').trim();
@@ -147,14 +151,14 @@ function Notify({ name, color }: { name: string; color: string }) {
   }
   return (
     <Reveal>
-      <div style={{ borderRadius: 32, padding: 'clamp(28px, 4vw, 48px)', background: color, color: '#fff', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Star size={32} color="#fff" />
-        <h2 className="h2" style={{ fontSize: 'clamp(28px, 3.4vw, 40px)' }}>Be the first to know.</h2>
+      <div style={{ borderRadius: 32, padding: 'clamp(28px, 4vw, 48px)', background: '#000', color: '#fff', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Star size={32} color="#FFC21A" />
+        <h2 className="h2" style={{ fontSize: 'clamp(34px, 4.4vw, 60px)', color: 'var(--sun)' }}>Be the first to know.</h2>
         <p style={{ margin: 0, fontSize: 18, opacity: .9 }}>Leave your email and we will tell you when {name} launches.</p>
         {done ? <p role="status" style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>Thanks! We will be in touch.</p> : (
           <form onSubmit={go} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }} noValidate>
             <label style={{ flex: '1 1 260px' }}><span style={{ position: 'absolute', left: -9999 }}>Email</span><input className="input" name="email" type="email" placeholder="you@email.com" style={{ width: '100%', border: 0 }} /></label>
-            <button className="btn" style={{ background: 'var(--ink)', color: '#fff' }}>Notify me</button>
+            <button className="btn btn-sun">Notify me</button>
           </form>
         )}
         {err && <p role="alert" style={{ margin: 0, fontWeight: 600 }}>{err}</p>}

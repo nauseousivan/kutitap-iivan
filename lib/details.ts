@@ -16,7 +16,7 @@ export type Detail = {
 
 export const details: Record<string, Detail> = {
   'mother-tony': {
-    status: 'live', hero: '/img/cap-42.jpg',
+    status: 'live', hero: '/img/st/cap-2.jpg',
     stats: [{ label: 'Founded', value: '2024' }, { label: 'Shop', value: 'Shopee' }, { label: 'Next', value: 'Lazada · FB' }],
     actions: [{ label: 'Shop on Shopee', href: 'https://shopee.ph/mothertony' }, { label: 'Facebook', href: 'https://www.facebook.com/mothertony' }, { label: 'Instagram', href: 'https://www.instagram.com/mothertony' }],
     blocks: [
@@ -29,7 +29,7 @@ export const details: Record<string, Detail> = {
     ],
   },
   gtk: {
-    status: 'live', hero: '/img/livestreaming.jpg',
+    status: 'live', hero: '/img/st/game.jpg',
     stats: [{ label: 'Type', value: 'Non-profit' }, { label: 'Live on', value: 'Kumu' }, { label: 'Runs', value: 'Lakas ng Lima' }],
     actions: [{ label: 'Watch on Kumu', href: 'https://kumu.live/gtk.' }, { label: 'Facebook', href: 'https://www.facebook.com/houseofGTK' }, { label: 'Instagram', href: 'https://www.instagram.com/houseofGTK' }],
     blocks: [
@@ -54,7 +54,7 @@ export const details: Record<string, Detail> = {
     ],
   },
   palooza: {
-    status: 'live', hero: '/img/hl-group4.jpg',
+    status: 'live', hero: '/img/st/group.jpg',
     stats: [{ label: 'Editions', value: '2023 · 2025' }, { label: 'Last', value: '8–10 Feb 2025' }, { label: 'Entry', value: 'By invitation' }],
     actions: [{ label: 'Register for the open stage', href: '/join?as=hello' }, { label: 'Volunteer', href: '/join?as=hello' }],
     blocks: [
@@ -76,7 +76,7 @@ export const details: Record<string, Detail> = {
     ],
   },
   izar: {
-    status: 'coming-soon', hero: '/img/hl-22-t0.jpg',
+    status: 'coming-soon', hero: '/img/st/night.jpg',
     actions: [{ label: 'Current internship page', href: 'https://izarconnect.com/jointinternship/' }],
     blocks: [
       { type: 'cards', title: 'What we know so far', cols: 3, items: [
@@ -87,13 +87,13 @@ export const details: Record<string, Detail> = {
     ],
   },
   'homing-heroes': {
-    status: 'coming-soon', hero: '/img/hl-22-t3.jpg',
+    status: 'coming-soon', hero: '/img/st/face-3.jpg',
     blocks: [
       { type: 'placeholder', title: 'Coming soon on this page', items: ['What the mission is', 'Who it helps', 'How it works', 'How to get involved', 'Stories and photos'] },
     ],
   },
   'elite-media': {
-    status: 'coming-soon', hero: '/img/sp-2.jpg',
+    status: 'coming-soon', hero: '/img/st/portrait.jpg',
     blocks: [
       { type: 'placeholder', title: 'Coming soon on this page', items: ['Who the mentors are', 'What you will learn', 'Media and press training', 'How to join', 'Upcoming sessions'] },
     ],

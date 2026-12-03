@@ -71,7 +71,7 @@ export default function Admin() {
 
 function Shell({ children, user, onSignOut }: { children: React.ReactNode; user?: string; onSignOut?: () => void }) {
   return (
-    <main style={{ minHeight: '100vh', padding: '24px 0 80px' }}>
+    <main style={{ minHeight: '100vh', padding: '24px 0 80px', background: 'var(--paper)' }}>
       <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href="/" style={{ textDecoration: 'none' }}><Logo /></Link><span style={{ fontSize: 14, color: 'var(--muted)' }}>Admin</span></span>

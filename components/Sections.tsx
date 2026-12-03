@@ -1,267 +1,276 @@
 'use client';
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { useRef, useState } from 'react';
 import type { EventItem, HomeContent, Programme, Talent } from '@/lib/data';
-import { moments, services } from '@/lib/data';
+import { services } from '@/lib/data';
+import Sticker from './Sticker';
 import { Star } from './Nav';
 
-export function Reveal({ children, delay = 0, y = 24 }: { children: React.ReactNode; delay?: number; y?: number }) {
+export function Reveal({ children, delay = 0, y = 28 }: { children: React.ReactNode; delay?: number; y?: number }) {
+  const still = useReducedMotion();
   return (
-    <motion.div initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }}
-      transition={{ type: 'spring', stiffness: 120, damping: 20, delay }}>{children}</motion.div>
+    <motion.div initial={still ? false : { opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ type: 'spring', stiffness: 120, damping: 20, delay }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/** A full-width sheet that slides over the one before it and sinks back as you scroll past. */
+export function Sheet({ tone, id, label, children, z }: { tone: 'sun' | 'paper' | 'ink'; id?: string; label?: string; children: React.ReactNode; z: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['end end', 'end start'] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const dim = useTransform(scrollYProgress, [0, 1], [1, 0.45]);
+  return (
+    <section ref={ref} id={id} aria-label={label} className={`sheet sheet-${tone}`} style={{ zIndex: z, scrollMarginTop: 0 }}>
+      <motion.div style={{ scale, opacity: dim, transformOrigin: '50% 100%' }}>{children}</motion.div>
+    </section>
   );
 }
 
 /* ---------- Who we are ---------- */
 export function About({ home, names }: { home: HomeContent; names: string[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y1 = useTransform(scrollYProgress, [0, 1], [60, -60]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [-40, 80]);
+  const pile = useRef<HTMLDivElement>(null);
   return (
-    <section id="about" className="section" ref={ref}>
-      <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 56, alignItems: 'center' }}>
-        <div style={{ position: 'relative', height: 540 }}>
-          <motion.img src="/img/hl-22.jpg" alt="Kutitap community at Weekend Palooza" style={{ y: y1, position: 'absolute', left: 0, top: 20, width: '72%', height: 420, objectFit: 'cover', borderRadius: 30, boxShadow: '0 30px 60px rgba(18,18,40,.18)' }} />
-          <motion.img src="/img/team-2.jpg" alt="Member of the Weekend Palooza team" style={{ y: y2, position: 'absolute', right: 0, bottom: 0, width: '46%', height: 300, objectFit: 'cover', borderRadius: 26, border: '6px solid var(--bg)', boxShadow: '0 20px 40px rgba(18,18,40,.18)' }} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Reveal><span className="eyebrow"><Star size={14} /> {home.who_title}</span></Reveal>
-          <Reveal delay={.05}><h2 className="h2">Legit, registered, and here for creators.</h2></Reveal>
-          <Reveal delay={.1}><p className="lead">{home.who_text}</p></Reveal>
+    <Sheet tone="ink" id="about" label={home.who_title} z={2}>
+      <div className="wrap section" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))', gap: 'clamp(40px, 6vw, 96px)', alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <Reveal><h2 className="h2" style={{ color: 'var(--sun)' }}>{home.who_title}</h2></Reveal>
+          <Reveal delay={.05}><p style={{ margin: 0, fontSize: 'clamp(24px, 2.6vw, 38px)', lineHeight: 1.18, fontWeight: 600, fontStretch: '88%', letterSpacing: '-0.02em' }}>{home.who_text}</p></Reveal>
+          <Reveal delay={.1}><p className="lead" style={{ color: 'rgba(255,255,255,.72)' }}>{home.mission_text}</p></Reveal>
           <Reveal delay={.15}>
-            <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--muted)' }}>You might know us as</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {names.map((n) => <span key={n} style={{ fontSize: 14, fontWeight: 500, padding: '8px 12px', borderRadius: 999, background: 'var(--bg)' }}>{n}</span>)}
-              </div>
-              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55 }}>{home.mission_text}</p>
-            </div>
-          </Reveal>
-          <Reveal delay={.2}>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 14 }}>
-              <span style={{ padding: '10px 14px', borderRadius: 14, background: '#fff', boxShadow: 'var(--shadow)' }}>Registered in the Philippines (SEC)</span>
-              <span style={{ padding: '10px 14px', borderRadius: 14, background: '#fff', boxShadow: 'var(--shadow)' }}>England and Wales, no. 15636941</span>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 14, fontWeight: 600 }}>
+              {['Registered with the SEC, Philippines', 'Companies House, England and Wales · 15636941', 'Manila and London'].map((t) => (
+                <span key={t} style={{ padding: '8px 14px', borderRadius: 999, boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.35)' }}>{t}</span>
+              ))}
             </div>
           </Reveal>
         </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <Reveal><p style={{ margin: 0, fontWeight: 700, fontSize: 18 }}>You might know us as…</p></Reveal>
+          <div ref={pile} style={{ position: 'relative', minHeight: 470, borderRadius: 28, background: '#111', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', right: 18, bottom: 18 }}><Sticker src="/img/st/group.jpg" w={210} h={210} rotate={6} drag bounds={pile} /></div>
+            {names.map((n, i) => (
+              <motion.span key={n} drag dragConstraints={pile} dragElastic={.2} whileDrag={{ scale: 1.08, zIndex: 10 }} whileHover={{ scale: 1.05 }}
+                initial={{ opacity: 0, y: -60, rotate: 0 }} whileInView={{ opacity: 1, y: 0, rotate: [-6, 4, -3, 7, -5, 3][i % 6] }} viewport={{ once: true }}
+                transition={{ type: 'spring', stiffness: 180, damping: 12, delay: i * .08 }}
+                style={{ position: 'absolute', left: `${[5, 38, 12, 44, 5, 34][i % 6]}%`, top: 24 + i * 70, padding: '12px 20px', borderRadius: 999, background: 'var(--sun)', color: '#000',
+                  fontWeight: 800, fontStretch: '85%', fontSize: 'clamp(18px, 1.8vw, 24px)', letterSpacing: '-0.02em', cursor: 'grab', touchAction: 'none', whiteSpace: 'nowrap', boxShadow: '0 10px 20px rgba(0,0,0,.4)' }}>
+                {n}
+              </motion.span>
+            ))}
+          </div>
+        </div>
       </div>
-    </section>
+    </Sheet>
   );
 }
 
-/* ---------- Programmes: app-icon grid + bottom sheet ---------- */
-export function Programmes({ items }: { items: Programme[] }) {
-  const [open, setOpen] = useState<Programme | null>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
-    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, []);
-  return (
-    <section id="programmes" className="section" style={{ background: '#fff' }}>
-      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 640 }}>
-          <Reveal><span className="eyebrow"><Star size={14} /> Many faces, one heart</span></Reveal>
-          <Reveal delay={.05}><h2 className="h2">Our programmes</h2></Reveal>
-          <Reveal delay={.1}><p className="lead">Tap one for a quick look, then open its page.</p></Reveal>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 28 }}>
-          {items.map((p, i) => (
-            <motion.button key={p.id} layoutId={'prog-' + p.id} onClick={() => setOpen(p)}
-              initial={{ opacity: 0, scale: .8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.05 }}
-              whileHover={{ y: -6 }} whileTap={{ scale: .92 }}
-              style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-              <span style={{ width: 120, height: 120, borderRadius: 34, overflow: 'hidden', position: 'relative', background: p.color, boxShadow: '0 16px 30px rgba(18,18,40,.16)' }}>
-                <img src={p.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: .85 }} />
-                <span style={{ position: 'absolute', inset: 0, background: `linear-gradient(160deg, transparent 30%, ${p.color})` }} />
-              </span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong style={{ fontSize: 15, fontWeight: 600 }}>{p.name}</strong>
-                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{p.kind}</span>
-              </span>
-            </motion.button>
-          ))}
-        </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div key="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(18,18,40,.45)', backdropFilter: 'blur(6px)', zIndex: 80, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-            <motion.div role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.stopPropagation()}
-              initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-              drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 120) setOpen(null); }}
-              style={{ width: 'min(760px, 100%)', maxHeight: '88vh', overflowY: 'auto', background: '#fff', borderRadius: '32px 32px 0 0', boxShadow: '0 -20px 60px rgba(0,0,0,.2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', padding: 10 }}><span style={{ width: 44, height: 5, borderRadius: 9, background: 'rgba(18,18,40,.18)' }} /></div>
-              <div style={{ position: 'relative', height: 300, margin: '0 16px', borderRadius: 26, overflow: 'hidden', background: open.color }}>
-                <img src={open.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                <span style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, transparent 40%, ${open.color}ee)` }} />
-                <span style={{ position: 'absolute', left: 22, bottom: 20, color: '#fff', fontSize: 14, fontWeight: 600 }}>{open.kind}</span>
-              </div>
-              <div style={{ padding: '24px 28px 36px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <h3 style={{ margin: 0, fontSize: 34, fontWeight: 600, letterSpacing: '-0.025em' }}>{open.name}</h3>
-                <p style={{ margin: 0, fontSize: 18, fontWeight: 500 }}>{open.tagline}</p>
-                <p className="lead" style={{ fontSize: 17 }}>{open.description}</p>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-                  <a href={`/programmes/${open.slug}`} className="btn btn-dark">Open {open.name}</a>
-                  {open.link_url && <a href={open.link_url} target="_blank" rel="noreferrer" className="btn btn-light">{open.link_label ?? 'Visit'}</a>}
-                  <button className="btn btn-light" onClick={() => setOpen(null)}>Close</button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
-  );
-}
-
-/* ---------- What we do: Today-style cards that expand ---------- */
+/* ---------- What we do ---------- */
 export function Services() {
-  const [open, setOpen] = useState<string | null>(null);
-  const cur = services.find((s) => s.id === open);
+  const [open, setOpen] = useState<string | null>(services[0].id);
+  const [hover, setHover] = useState<string | null>(null);
+  const mx = useMotionValue(0), my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 260, damping: 26 }), y = useSpring(my, { stiffness: 260, damping: 26 });
+  const shown = services.find((s) => s.id === hover && s.id !== open);
   return (
-    <section className="section">
-      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 36 }}>
-        <Reveal><span className="eyebrow"><Star size={14} /> What we do</span></Reveal>
-        <Reveal delay={.05}><h2 className="h2">From first stream to full-time creator.</h2></Reveal>
-      </div>
-      <div className="no-scrollbar" style={{ display: 'flex', gap: 18, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '8px max(20px, calc((100% - 1200px) / 2)) 24px' }}>
-        {services.map((s, i) => (
-          <motion.button key={s.id} layoutId={'svc-' + s.id} onClick={() => setOpen(s.id)}
-            initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, type: 'spring', stiffness: 140, damping: 20 }}
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: .97 }}
-            style={{ all: 'unset', cursor: 'pointer', flex: '0 0 clamp(260px, 28vw, 340px)', height: 440, borderRadius: 30, overflow: 'hidden', position: 'relative', scrollSnapAlign: 'center', boxShadow: '0 20px 40px rgba(18,18,40,.14)', background: '#222' }}>
-            <motion.img layoutId={'svc-img-' + s.id} src={s.image} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-            <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(18,18,40,.05) 30%, rgba(18,18,40,.85))' }} />
-            <span style={{ position: 'absolute', left: 22, right: 22, bottom: 22, color: '#fff', display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <strong style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }}>{s.title}</strong>
-              <span style={{ fontSize: 14, opacity: .8 }}>Tap to read</span>
-            </span>
-          </motion.button>
-        ))}
-      </div>
-      <AnimatePresence>
-        {cur && (
-          <motion.div key="svc-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}
-            style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(18,18,40,.5)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-            <motion.div layoutId={'svc-' + cur.id} role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()}
-              style={{ width: 'min(640px, 100%)', borderRadius: 32, overflow: 'hidden', background: '#fff' }}>
-              <motion.img layoutId={'svc-img-' + cur.id} src={cur.image} alt="" style={{ width: '100%', height: 320, objectFit: 'cover' }} />
-              <div style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <h3 style={{ margin: 0, fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em' }}>{cur.title}</h3>
-                <p className="lead">{cur.text}</p>
-                <button className="btn btn-dark" style={{ alignSelf: 'flex-start', marginTop: 6 }} onClick={() => setOpen(null)}>Close</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
-  );
-}
-
-/* ---------- Moments: dark stage with drag carousel ---------- */
-export function Moments() {
-  const track = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(0);
-  useEffect(() => { const f = () => { if (track.current) setW(track.current.scrollWidth - track.current.offsetWidth); }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
-  return (
-    <section className="section" style={{ background: 'var(--stage)', color: '#fff', overflow: 'hidden' }}>
-      <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 40 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Reveal><span className="eyebrow" style={{ color: '#B9B9E6' }}><Star size={14} /> Moments</span></Reveal>
-          <Reveal delay={.05}><h2 className="h2">Learn, laugh and grow together.</h2></Reveal>
+    <Sheet tone="paper" id="what-we-do" label="What we do" z={3}>
+      <div className="wrap section" onPointerMove={(e) => { mx.set(e.clientX + 24); my.set(e.clientY - 90); }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 24, flexWrap: 'wrap', marginBottom: 40 }}>
+          <Reveal><h2 className="h2">What we do</h2></Reveal>
+          <Reveal delay={.05}><p className="lead" style={{ maxWidth: 420 }}>From your first stream to your first sponsor, with a team in your corner the whole way.</p></Reveal>
         </div>
-        <span style={{ fontSize: 14, color: '#B9B9E6' }}>Drag to explore →</span>
-      </div>
-      <div ref={track} style={{ overflow: 'hidden', cursor: 'grab' }}>
-        <motion.div drag="x" dragConstraints={{ left: -w - 40, right: 0 }} whileTap={{ cursor: 'grabbing' }}
-          style={{ display: 'flex', gap: 18, padding: '0 max(20px, calc((100vw - 1200px) / 2))', width: 'max-content' }}>
-          {moments.map((m, i) => (
-            <motion.div key={m} initial={{ opacity: 0, y: 40, rotate: i % 2 ? 3 : -3 }} whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5 }} viewport={{ once: true }}
-              transition={{ delay: i * 0.05, type: 'spring', stiffness: 120, damping: 18 }} whileHover={{ rotate: 0, scale: 1.03 }}
-              style={{ width: i % 3 === 0 ? 460 : 300, height: 380, borderRadius: 28, overflow: 'hidden', flexShrink: 0, boxShadow: '0 30px 60px rgba(0,0,0,.35)' }}>
-              <img src={m} alt="Kutitap community moment" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }} onPointerLeave={() => setHover(null)}>
+          {services.map((s) => {
+            const on = open === s.id;
+            return (
+              <li key={s.id} style={{ borderTop: '2px solid #000' }} onPointerEnter={() => setHover(s.id)}>
+                <button aria-expanded={on} onClick={() => setOpen(on ? null : s.id)}
+                  style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '22px 0', background: 'none', border: 0, cursor: 'pointer', textAlign: 'left', color: '#000' }}>
+                  <motion.span animate={{ x: hover === s.id && !on ? 14 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                    style={{ fontSize: 'clamp(30px, 4.6vw, 68px)', fontWeight: 800, fontStretch: '78%', letterSpacing: '-0.04em', lineHeight: .95 }}>{s.title}</motion.span>
+                  <motion.span animate={{ rotate: on ? 45 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                    style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 999, background: on ? '#000' : 'transparent', color: on ? 'var(--sun)' : '#000', boxShadow: 'inset 0 0 0 2px #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 500 }}>+</motion.span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 26 }} style={{ overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', padding: '4px 0 30px' }}>
+                        <Sticker src={s.image} w={200} h={150} rotate={-3} color />
+                        <p className="lead" style={{ flex: '1 1 300px', maxWidth: 560 }}>{s.text}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+        <AnimatePresence>
+          {shown && (
+            <motion.div key={shown.id} className="hide-sm" initial={{ opacity: 0, scale: .6, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: 4 }} exit={{ opacity: 0, scale: .6 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20 }} style={{ position: 'fixed', left: 0, top: 0, x, y, zIndex: 40, pointerEvents: 'none' }}>
+              <div className="sticker" style={{ width: 220, height: 170 }}><img src={shown.image} alt="" /></div>
             </motion.div>
-          ))}
-        </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </section>
+    </Sheet>
   );
 }
 
-/* ---------- Events with segmented control ---------- */
-export function Events({ items }: { items: EventItem[] }) {
+/* ---------- Programmes: a swipeable deck ---------- */
+export function Programmes({ items }: { items: Programme[] }) {
+  const [order, setOrder] = useState(items.map((p) => p.id));
+  const next = () => setOrder((o) => [...o.slice(1), o[0]]);
+  const prev = () => setOrder((o) => [o[o.length - 1], ...o.slice(0, -1)]);
+  const top = items.find((p) => p.id === order[0])!;
+  const idx = items.findIndex((p) => p.id === order[0]);
+  return (
+    <Sheet tone="sun" id="programmes" label="Programmes" z={4}>
+      <div className="wrap section" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 'clamp(40px, 6vw, 90px)', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <Reveal><h2 className="h2">Six ways in.</h2></Reveal>
+          <Reveal delay={.05}><p className="lead" style={{ fontWeight: 500 }}>A shop, a streaming house, a creator getaway, internships and more, all under one roof. Swipe the deck or pick one below.</p></Reveal>
+          <Reveal delay={.1}>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+              {items.map((p) => (
+                <li key={p.id} style={{ borderTop: '2px solid rgba(0,0,0,.85)' }}>
+                  <Link href={`/programmes/${p.slug}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '14px 0', textDecoration: 'none', fontWeight: p.id === top.id ? 800 : 600, fontSize: 19 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}><span style={{ width: 12, height: 12, borderRadius: 4, background: p.color, boxShadow: '0 0 0 2px #000' }} />{p.name}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{p.kind}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22 }}>
+          <div style={{ position: 'relative', width: 'min(100%, 420px)', height: 560 }}>
+            {[...order].reverse().map((id) => {
+              const p = items.find((x) => x.id === id)!;
+              const pos = order.indexOf(id);
+              const isTop = pos === 0;
+              return (
+                <motion.article key={id} aria-hidden={!isTop}
+                  drag={isTop ? 'x' : false} dragSnapToOrigin dragElastic={0.7}
+                  onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 600) { if (info.offset.x < 0) next(); else prev(); } }}
+                  animate={{ y: pos * 12, scale: 1 - pos * 0.045, rotate: [0, -4, 3, -2, 2, -1][pos] ?? 0, opacity: pos > 3 ? 0 : 1 }}
+                  whileDrag={{ rotate: 0, scale: 1.03 }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                  style={{ position: 'absolute', inset: 0, zIndex: 10 - pos, background: '#fff', borderRadius: 30, padding: 16, display: 'flex', flexDirection: 'column', gap: 14,
+                    boxShadow: '0 20px 40px rgba(0,0,0,.18)', cursor: isTop ? 'grab' : 'default', touchAction: 'pan-y' }}>
+                  <div className={'sticker' + (isTop ? ' color' : '')} style={{ height: 250, border: 0, borderRadius: 20, boxShadow: 'none' }}><img src={p.image_url} alt="" /></div>
+                  <div style={{ padding: '4px 10px 10px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />{p.kind}</span>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(32px, 3.4vw, 44px)', fontWeight: 800, fontStretch: '78%', letterSpacing: '-0.04em', lineHeight: .92 }}>{p.name}</h3>
+                    <p style={{ margin: 0, fontSize: 17, lineHeight: 1.45, color: 'var(--muted)' }}>{p.tagline}</p>
+                    <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Link href={`/programmes/${p.slug}`} tabIndex={isTop ? 0 : -1} className="btn btn-dark" onPointerDownCapture={(e) => e.stopPropagation()}>Open page</Link>
+                      <Star size={26} color={p.color} />
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <button className="btn btn-outline" onClick={prev} aria-label="Previous programme">Back</button>
+            <span aria-live="polite" style={{ fontWeight: 700, minWidth: 60, textAlign: 'center' }}>{idx + 1} of {items.length}</span>
+            <button className="btn btn-dark" onClick={next} aria-label="Next programme">Next</button>
+          </div>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ---------- Moments: a pile of photos to throw around ---------- */
+const pile = [
+  { src: '/img/st/crowd.jpg', l: 4, t: 8, w: 250, h: 250, r: -7 }, { src: '/img/st/face-3.jpg', l: 24, t: 40, w: 190, h: 210, r: 6 },
+  { src: '/img/st/party.jpg', l: 40, t: 6, w: 290, h: 220, r: 3 }, { src: '/img/st/portrait.jpg', l: 64, t: 30, w: 200, h: 250, r: -5 },
+  { src: '/img/st/night.jpg', l: 80, t: 4, w: 220, h: 220, r: 8 }, { src: '/img/st/dinner.jpg', l: 10, t: 56, w: 270, h: 210, r: 4 },
+  { src: '/img/st/face-4.jpg', l: 46, t: 52, w: 180, h: 200, r: -9 }, { src: '/img/st/friends.jpg', l: 74, t: 58, w: 210, h: 250, r: 5 },
+  { src: '/img/st/game.jpg', l: 32, t: 70, w: 220, h: 150, r: -3 },
+];
+export function Moments() {
+  const area = useRef<HTMLDivElement>(null);
+  return (
+    <Sheet tone="ink" id="moments" label="Moments" z={5}>
+      <div className="wrap section" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 24, flexWrap: 'wrap' }}>
+          <Reveal><h2 className="h2" style={{ color: 'var(--sun)' }}>Moments</h2></Reveal>
+          <Reveal delay={.05}><p className="lead" style={{ maxWidth: 420, color: 'rgba(255,255,255,.75)' }}>Pool parties, tournaments, open stages and very long dinners. Pick one up and throw it.</p></Reveal>
+        </div>
+        <div ref={area} style={{ position: 'relative', height: 'clamp(560px, 62vw, 720px)', borderRadius: 32, background: '#141414' }}>
+          {pile.map((p, i) => (
+            <div key={p.src} style={{ position: 'absolute', left: `min(${p.l}%, calc(100% - ${Math.round(p.w * 0.62)}px))`, top: `${p.t}%` }}>
+              <Sticker src={p.src} w={`clamp(${Math.round(p.w * 0.58)}px, ${(p.w / 12).toFixed(1)}vw, ${p.w}px)`} h={`clamp(${Math.round(p.h * 0.58)}px, ${(p.h / 12).toFixed(1)}vw, ${p.h}px)`} rotate={p.r} drag bounds={area} delay={i * 0.06} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ---------- Events and talent ---------- */
+export function Events({ items, talent }: { items: EventItem[]; talent: Talent[] }) {
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const list = items.filter((e) => e.status === tab);
   return (
-    <section id="events" className="section">
-      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Reveal><span className="eyebrow"><Star size={14} /> Events</span></Reveal>
-            <Reveal delay={.05}><h2 className="h2">Meet us in real life.</h2></Reveal>
-          </div>
-          <div role="tablist" aria-label="Events" style={{ display: 'flex', padding: 4, borderRadius: 999, background: 'rgba(18,18,40,.07)' }}>
-            {(['upcoming', 'past'] as const).map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                style={{ position: 'relative', border: 0, background: 'transparent', padding: '10px 22px', borderRadius: 999, cursor: 'pointer', fontWeight: 600, fontSize: 15, color: 'var(--ink)' }}>
-                {tab === t && <motion.span layoutId="seg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#fff', boxShadow: 'var(--shadow)' }} />}
-                <span style={{ position: 'relative' }}>{t === 'upcoming' ? 'Upcoming' : 'Past'}</span>
+    <Sheet tone="paper" id="events" label="Events" z={6}>
+      <div className="wrap section" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 24, flexWrap: 'wrap' }}>
+          <Reveal><h2 className="h2">Events</h2></Reveal>
+          <div role="tablist" aria-label="Events" style={{ display: 'flex', padding: 5, borderRadius: 999, background: '#000' }}>
+            {(['upcoming', 'past'] as const).map((k) => (
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                style={{ position: 'relative', border: 0, background: 'transparent', padding: '12px 22px', borderRadius: 999, cursor: 'pointer', fontWeight: 700, fontSize: 16, color: tab === k ? '#000' : '#fff' }}>
+                {tab === k && <motion.span layoutId="evtab" transition={{ type: 'spring', stiffness: 400, damping: 30 }} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: 'var(--sun)' }} />}
+                <span style={{ position: 'relative' }}>{k === 'upcoming' ? 'Coming up' : 'Past'}</span>
               </button>
             ))}
           </div>
         </div>
-        <motion.div layout style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
-          <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="wait">
+          <motion.ul key={tab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: .25 }} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {list.map((e) => (
-              <motion.article key={e.id} layout initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .94 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 26 }} className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                <div style={{ height: 200, overflow: 'hidden', background: 'var(--stage)' }}><img src={e.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>
-                <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: tab === 'upcoming' ? 'var(--iris)' : 'var(--muted)' }}>{e.date_label}</span>
-                  <h3 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.015em' }}>{e.title}</h3>
-                  <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--muted)' }}>{e.description}</p>
-                  <span style={{ fontSize: 14, fontWeight: 500 }}>{e.location}</span>
+              <li key={e.id} style={{ borderTop: '2px solid #000', padding: '26px 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 24, alignItems: 'center' }}>
+                <span style={{ fontSize: 'clamp(30px, 3.6vw, 52px)', fontWeight: 800, fontStretch: '78%', letterSpacing: '-0.04em', lineHeight: .95 }}>{e.date_label}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <strong style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>{e.title}</strong>
+                  <span style={{ fontWeight: 600, fontSize: 15 }}>{e.location}</span>
+                  <span style={{ color: 'var(--muted)', lineHeight: 1.5 }}>{e.description}</span>
                 </div>
-              </motion.article>
+                <div style={{ justifySelf: 'end' }} className="hide-sm"><Sticker src={e.image_url} w={200} h={140} rotate={3} /></div>
+              </li>
             ))}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
+          </motion.ul>
+        </AnimatePresence>
 
-/* ---------- Talent ---------- */
-export function TalentRow({ items }: { items: Talent[] }) {
-  return (
-    <section className="section" style={{ background: '#fff' }}>
-      <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Reveal><span className="eyebrow"><Star size={14} /> On Kumu</span></Reveal>
-          <Reveal delay={.05}><h2 className="h2">Faces you can catch live.</h2></Reveal>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 18 }}>
-          {items.map((t, i) => (
-            <Reveal key={t.id} delay={i * 0.06}>
-              <motion.a href={`https://kumu.live/${t.handle}`} target="_blank" rel="noreferrer" whileHover={{ y: -6 }}
-                style={{ textDecoration: 'none', display: 'flex', gap: 14, alignItems: 'center', padding: 14, borderRadius: 24, background: 'var(--bg)' }}>
-                <span style={{ position: 'relative', flexShrink: 0 }}>
-                  <img src={t.image_url} alt="" style={{ width: 72, height: 72, borderRadius: 22, objectFit: 'cover', background: '#fff' }} />
-                  {t.live && <motion.span animate={{ scale: [1, 1.25, 1] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ position: 'absolute', top: -4, right: -4, width: 16, height: 16, borderRadius: 9, background: 'var(--pink)', border: '3px solid #fff' }} />}
-                </span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <strong style={{ fontSize: 17, fontWeight: 600 }}>{t.name}</strong>
-                  <span style={{ fontSize: 14, color: 'var(--muted)' }}>{t.platform} · {t.handle}</span>
-                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.bio}</span>
-                </span>
-              </motion.a>
-            </Reveal>
-          ))}
-        </div>
+        {talent.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 30 }}>
+            <Reveal><h3 style={{ margin: 0, fontSize: 'clamp(28px, 3vw, 40px)', fontWeight: 800, fontStretch: '80%', letterSpacing: '-0.03em' }}>Faces you&apos;ll see on stream</h3></Reveal>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 14 }}>
+              {talent.map((t, i) => (
+                <Reveal key={t.id} delay={i * .06}>
+                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: 14, borderRadius: 24, background: '#fff' }}>
+                    <Sticker src={t.image_url} w={84} h={84} rotate={0} radius={999} style={{ borderWidth: 4, flexShrink: 0 }} />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <strong style={{ fontSize: 19, fontWeight: 800 }}>{t.name}</strong>
+                      <span style={{ fontSize: 14, fontWeight: 600 }}>@{t.handle} on {t.platform}</span>
+                      <span style={{ fontSize: 14, color: 'var(--muted)' }}>{t.category}</span>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </section>
+    </Sheet>
   );
 }

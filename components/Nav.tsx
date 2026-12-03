@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { motion, useScroll, useMotionValueEvent } from 'motion/react';
 import { useState } from 'react';
 
-export function Star({ size = 18, color = '#F5B301' }: { size?: number; color?: string }) {
+export function Star({ size = 18, color = '#000' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path fill={color} d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" />
@@ -13,12 +13,13 @@ export function Star({ size = 18, color = '#F5B301' }: { size?: number; color?: 
 }
 
 export function Logo({ light = false }: { light?: boolean }) {
+  const c = light ? '#FFC21A' : '#000';
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 650, fontSize: 18, letterSpacing: '-0.02em', color: light ? '#fff' : 'var(--ink)' }}>
-      <motion.span animate={{ rotate: [0, 90, 90, 180] }} transition={{ duration: 6, repeat: Infinity, times: [0, 0.15, 0.85, 1], ease: 'easeInOut' }} style={{ display: 'inline-flex' }}>
-        <Star size={20} />
-      </motion.span>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontStretch: '78%', fontSize: 26, letterSpacing: '-0.04em', color: light ? '#fff' : '#000' }}>
       kutitap
+      <motion.span animate={{ rotate: [0, 90, 90, 180], scale: [1, 1.25, 1, 1] }} transition={{ duration: 5, repeat: Infinity, times: [0, 0.12, 0.3, 1], ease: 'easeInOut' }} style={{ display: 'inline-flex' }}>
+        <Star size={18} color={c} />
+      </motion.span>
     </span>
   );
 }
@@ -33,39 +34,36 @@ const links = [
 export default function Nav() {
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 24));
+  useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40));
   const path = usePathname();
   return (
     <>
-      <motion.header
-        initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-        style={{ position: 'fixed', top: 14, left: 0, right: 0, zIndex: 50, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-        <nav aria-label="Main" style={{
-          pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 6, padding: '8px 8px 8px 18px', borderRadius: 999,
-          background: solid ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.55)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)',
-          boxShadow: solid ? '0 8px 30px rgba(18,18,40,.12)' : '0 2px 10px rgba(18,18,40,.05)', border: '1px solid rgba(255,255,255,.6)', transition: 'background .3s, box-shadow .3s',
-          width: 'min(760px, calc(100% - 28px))', justifyContent: 'space-between',
-        }}>
+      <header style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, pointerEvents: 'none' }}>
+        <motion.nav aria-label="Main" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 24, delay: .6 }}
+          className="wrap" style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 14, padding: '8px 8px 8px 20px', borderRadius: 999,
+            background: solid ? 'rgba(255,194,26,.92)' : 'transparent', backdropFilter: solid ? 'blur(14px)' : undefined, boxShadow: solid ? '0 0 0 2px #000' : 'none', transition: 'background .3s, box-shadow .3s' }}>
           <Link href="/" aria-label="Kutitap home" style={{ textDecoration: 'none' }}><Logo /></Link>
-          <div className="hide-sm" style={{ display: 'flex', gap: 2 }}>
+          <div className="hide-sm" style={{ display: 'flex', gap: 4 }}>
             {links.slice(0, 3).map((l) => (
-              <Link key={l.href} href={l.href} style={{ textDecoration: 'none', fontSize: 15, fontWeight: 500, padding: '10px 14px', borderRadius: 999, color: 'var(--ink)' }}>{l.label}</Link>
+              <Link key={l.href} href={l.href} style={{ textDecoration: 'none', fontSize: 16, fontWeight: 600, padding: '10px 16px', borderRadius: 999 }}>{l.label}</Link>
             ))}
           </div>
-          <Link href="/join" className="btn btn-dark" style={{ minHeight: 42, padding: '0 18px', fontSize: 15 }}>{path === '/join' ? 'Join us' : 'Join Kutitap'}</Link>
-        </nav>
-      </motion.header>
+          <Link href="/join" className="btn btn-dark hide-sm" style={{ minHeight: 46 }}>{path === '/join' ? 'Join us' : 'Join Kutitap'}</Link>
+        </motion.nav>
+      </header>
 
       <nav aria-label="Tabs" className="show-sm" style={{
-        position: 'fixed', bottom: 12, left: 12, right: 12, zIndex: 50, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: 6, borderRadius: 24,
-        background: 'rgba(255,255,255,.82)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)', boxShadow: '0 10px 30px rgba(18,18,40,.16)',
+        position: 'fixed', bottom: 12, left: 12, right: 12, zIndex: 50, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: 6, borderRadius: 26, background: '#000', boxShadow: '0 14px 30px rgba(0,0,0,.3)',
       }}>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '8px 0', fontSize: 11, fontWeight: 600, color: 'var(--ink)', borderRadius: 18 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d={l.icon} /></svg>
-            {l.label}
-          </Link>
-        ))}
+        {links.map((l) => {
+          const on = l.href === '/join' ? path === '/join' : false;
+          return (
+            <Link key={l.href} href={l.href} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 0', fontSize: 11, fontWeight: 700, color: on ? '#000' : '#FFC21A', background: on ? '#FFC21A' : 'transparent', borderRadius: 20 }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d={l.icon} /></svg>
+              {l.label}
+            </Link>
+          );
+        })}
       </nav>
     </>
   );
