@@ -44,8 +44,8 @@ export default function Nav() {
             background: solid ? 'rgba(255,194,26,.92)' : 'transparent', backdropFilter: solid ? 'blur(14px)' : undefined, boxShadow: solid ? '0 0 0 2px #000' : 'none', transition: 'background .3s, box-shadow .3s' }}>
           <Link href="/" aria-label="Kutitap home" style={{ textDecoration: 'none' }}><Logo /></Link>
           <div className="hide-sm" style={{ display: 'flex', gap: 4 }}>
-            {[...links.slice(0, 3), { href: '/lakas-ng-lima', label: 'Lakas ng Lima' }].map((l) => (
-              <Link key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined} style={{ textDecoration: 'none', fontSize: 16, fontWeight: 600, padding: '10px 16px', borderRadius: 999, background: path.startsWith(l.href) && l.href.startsWith('/lakas') ? 'rgba(0,0,0,.08)' : undefined }}>{l.label}</Link>
+            {links.slice(0, 3).map((l) => (
+              <Link key={l.href} href={l.href} style={{ textDecoration: 'none', fontSize: 16, fontWeight: 600, padding: '10px 16px', borderRadius: 999 }}>{l.label}</Link>
             ))}
           </div>
           <Link href="/join" className="btn btn-dark hide-sm" style={{ minHeight: 46 }}>{path === '/join' ? 'Join us' : 'Join Kutitap'}</Link>

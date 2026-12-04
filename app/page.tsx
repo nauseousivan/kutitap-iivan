@@ -4,24 +4,18 @@ import { About, Events, Moments, Programmes, Reveal, Services, Sheet } from '@/c
 import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
 import Intro from '@/components/Intro';
-import Announce from '@/components/Announce';
-import { loadTournament } from '@/lib/tournament';
 import { loadSite } from '@/lib/db';
 
 export const revalidate = 30;
 
 export default async function Home() {
-  const [{ home, programmes, events, talent }, lnl] = await Promise.all([loadSite(), loadTournament()]);
+  const { home, programmes, events, talent } = await loadSite();
   return (
     <>
       <Intro />
       <Nav />
       <main>
         <Hero home={home} />
-        {lnl.t.status !== 'closed' && (
-          <Announce href="/lakas-ng-lima" cta={lnl.t.status === 'open' ? 'Register your team' : 'See what’s coming'}
-            items={lnl.t.status === 'open' ? ['Lakas ng Lima registration is open', 'Mobile Legends, teams of five', 'Champions take ₱3,000'] : ['Lakas ng Lima is coming back', 'Mobile Legends, teams of five', 'Champions take ₱3,000']} />
-        )}
         <About home={home} names={programmes.map((p) => p.name)} />
         <Services />
         <Programmes items={programmes} />
