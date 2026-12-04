@@ -4,7 +4,7 @@ export type Programme = {
 };
 export type EventItem = {
   id: string; title: string; date_label: string; location: string; description: string;
-  status: 'upcoming' | 'past'; image_url: string; sort: number; visible: boolean;
+  status: 'upcoming' | 'past'; image_url: string; sort: number; visible: boolean; link_url?: string | null; link_label?: string | null;
 };
 export type Talent = {
   id: string; name: string; handle: string; platform: string; category: string; bio: string;
@@ -49,7 +49,7 @@ export const seedProgrammes: Programme[] = [
 ];
 
 export const seedEvents: EventItem[] = [
-  { id: 'e1', title: 'Lakas ng Lima', date_label: 'Next season', location: 'Online · teams of five', description: 'Mobile Legends: Bang Bang tournament hosted with House of GTK. Champion team takes ₱3,000.', status: 'upcoming', image_url: '/img/mlbb.jpg', sort: 1, visible: true },
+  { id: 'e1', title: 'Lakas ng Lima', date_label: 'Next season', location: 'Online · teams of five', description: 'Mobile Legends: Bang Bang tournament hosted with House of GTK. Champion team takes ₱3,000.', status: 'upcoming', image_url: '/img/mlbb.jpg', sort: 1, visible: true, link_url: '/lakas-ng-lima', link_label: 'See details and register' },
   { id: 'e2', title: 'The next Weekend Palooza', date_label: 'Coming soon', location: 'Philippines', description: 'The next getaway for streamers and friends. Dates and venue to be announced.', status: 'upcoming', image_url: '/img/party.jpg', sort: 2, visible: true },
   { id: 'e3', title: 'Weekend Palooza 2025', date_label: '8–10 Feb 2025', location: 'Don Miguel Bonsai Farm, Bamban, Tarlac', description: 'Pool parties, Lounge & Legends, the Coachella-themed Soirée and a farewell brunch.', status: 'past', image_url: '/img/hl-group4.jpg', sort: 3, visible: true },
   { id: 'e4', title: 'Weekend Palooza 2023', date_label: '2023', location: 'Philippines', description: 'The first Palooza: performances, community and unforgettable moments.', status: 'past', image_url: '/img/hl-22.jpg', sort: 4, visible: true },

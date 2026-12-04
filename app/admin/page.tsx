@@ -16,7 +16,7 @@ const TABLES: Record<string, { label: string; fields: Field[]; seed: Row[]; titl
   events: { label: 'Events', title: 'title', seed: seedEvents as unknown as Row[], fields: [
     { key: 'title', label: 'Title' }, { key: 'date_label', label: 'Date (as shown)' }, { key: 'location', label: 'Location' },
     { key: 'status', label: 'Status', type: 'select', options: ['upcoming', 'past'] }, { key: 'description', label: 'Description', type: 'textarea' },
-    { key: 'image_url', label: 'Image', type: 'image' }, { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
+    { key: 'image_url', label: 'Image', type: 'image' }, { key: 'link_url', label: 'Link (optional), e.g. /lakas-ng-lima' }, { key: 'link_label', label: 'Link button text' }, { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
   programmes: { label: 'Programmes', title: 'name', seed: seedProgrammes as unknown as Row[], fields: [
     { key: 'name', label: 'Name' }, { key: 'slug', label: 'Short id (no spaces)' }, { key: 'kind', label: 'Type' }, { key: 'tagline', label: 'Tagline' },
     { key: 'description', label: 'Description', type: 'textarea' }, { key: 'color', label: 'Colour', type: 'color' }, { key: 'image_url', label: 'Image', type: 'image' },

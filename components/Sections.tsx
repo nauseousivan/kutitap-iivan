@@ -168,7 +168,10 @@ export function Programmes({ items }: { items: Programme[] }) {
                     <h3 style={{ margin: 0, fontSize: 'clamp(32px, 3.4vw, 44px)', fontWeight: 800, fontStretch: '78%', letterSpacing: '-0.04em', lineHeight: .92 }}>{p.name}</h3>
                     <p style={{ margin: 0, fontSize: 17, lineHeight: 1.45, color: 'var(--muted)' }}>{p.tagline}</p>
                     <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Link href={`/programmes/${p.slug}`} tabIndex={isTop ? 0 : -1} className="btn btn-dark" onPointerDownCapture={(e) => e.stopPropagation()}>Open page</Link>
+                      <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <Link href={`/programmes/${p.slug}`} tabIndex={isTop ? 0 : -1} className="btn btn-dark" onPointerDownCapture={(e) => e.stopPropagation()}>Open page</Link>
+                        {p.slug === 'gtk' && <Link href="/lakas-ng-lima" tabIndex={isTop ? 0 : -1} className="btn btn-outline" onPointerDownCapture={(e) => e.stopPropagation()}>Lakas ng Lima</Link>}
+                      </span>
                       <Star size={26} color={p.color} />
                     </div>
                   </div>
@@ -244,6 +247,7 @@ export function Events({ items, talent }: { items: EventItem[]; talent: Talent[]
                   <strong style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>{e.title}</strong>
                   <span style={{ fontWeight: 600, fontSize: 15 }}>{e.location}</span>
                   <span style={{ color: 'var(--muted)', lineHeight: 1.5 }}>{e.description}</span>
+                  {e.link_url && <Link href={e.link_url} className="btn btn-dark" style={{ alignSelf: 'flex-start', marginTop: 8, minHeight: 46 }}>{e.link_label || 'See details'}</Link>}
                 </div>
                 <div style={{ justifySelf: 'end' }} className="hide-sm"><Sticker src={e.image_url} w={200} h={140} rotate={3} /></div>
               </li>

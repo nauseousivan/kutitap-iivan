@@ -87,3 +87,8 @@ select * from (values
 ('House of GTK','gtk.','Kumu','Community','Streaming tips, community shows and the home of Lakas ng Lima.','/img/gtk-logo.png',false,2),
 ('Tony','tony_','Kumu','Gaming','Streamer and Lakas ng Lima organiser.','/img/mlbb.jpg',false,3)
 ) v where not exists (select 1 from talent);
+
+-- Events can link to a page (e.g. Lakas ng Lima)
+alter table events add column if not exists link_url text;
+alter table events add column if not exists link_label text;
+update events set link_url = '/lakas-ng-lima', link_label = 'See details and register' where title = 'Lakas ng Lima' and link_url is null;
