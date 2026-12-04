@@ -38,12 +38,13 @@ export default function Admin() {
   const [tab, setTab] = useState<'inbox' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
   const [hasPassword, setHasPassword] = useState(true);
   const [pwOpen, setPwOpen] = useState(false);
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     if (!sb) return;
     const read = (u: { email?: string; user_metadata?: Record<string, unknown> } | undefined) => { setUser(u?.email ?? null); setHasPassword(!!u?.user_metadata?.has_password); };
     sb.auth.getSession().then(({ data }) => { read(data.session?.user); setChecking(false); });
-    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => read(s?.user));
+    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { read(s?.user); if (e === 'PASSWORD_RECOVERY') { setRecovering(true); setPwOpen(true); } });
     return () => sub.subscription.unsubscribe();
   }, [sb]);
 
@@ -52,7 +53,7 @@ export default function Admin() {
 
   return (
     <Shell user={user} onSignOut={sb ? () => sb.auth.signOut() : undefined} onPassword={sb ? () => setPwOpen((v) => !v) : undefined}>
-      {sb && (!hasPassword || pwOpen) && <PasswordPanel first={!hasPassword} onDone={() => { setHasPassword(true); setPwOpen(false); }} />}
+      {sb && (!hasPassword || pwOpen) && <PasswordPanel first={!hasPassword} recovering={recovering} onDone={() => { setHasPassword(true); setPwOpen(false); setRecovering(false); }} />}
       {!hasSupabase && <div style={{ padding: '14px 18px', borderRadius: 16, background: '#FFF4D1', fontSize: 15, lineHeight: 1.5 }}><strong>Demo mode.</strong> Supabase isn&apos;t connected yet, so changes here are not saved after you refresh. Add the Supabase keys in Vercel to make the admin live.</div>}
       <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: 'rgba(18,18,40,.07)', alignSelf: 'flex-start', flexWrap: 'wrap' }}>
         {([['inbox', 'Inbox'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
@@ -88,7 +89,7 @@ function Shell({ children, user, onSignOut, onPassword }: { children: React.Reac
 }
 
 function Login() {
-  const [mode, setMode] = useState<'password' | 'link'>('password');
+  const [mode, setMode] = useState<'password' | 'forgot'>('password');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [sentTo, setSentTo] = useState('');
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const fd = new FormData(e.currentTarget);
@@ -99,21 +100,21 @@ function Login() {
     setBusy(false);
     // Signing in with a password proves one is set, so don't ask to set one again.
     if (!error) { await supabase()!.auth.updateUser({ data: { has_password: true } }); return; }
-    if (error) setErr('That email and password don’t match. First time here, or forgot it? Use “Email me a sign-in link” below.');
+    if (error) setErr('That email and password don’t match.');
   }
-  async function sendLink(e: React.FormEvent<HTMLFormElement>) {
+  async function sendReset(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') || '').trim();
     if (!email.includes('@')) { setErr('Enter your email.'); return; }
     setBusy(true); setErr('');
-    const { error } = await supabase()!.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/admin' } });
+    const { error } = await supabase()!.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/admin' });
     setBusy(false);
-    if (error && /rate|seconds/i.test(error.message)) { setErr('Please wait a minute before asking for another link.'); return; }
+    if (error && /rate|seconds/i.test(error.message)) { setErr('Please wait a minute before asking again.'); return; }
     setSentTo(email); // same answer for every email, so nobody can check who is an admin
   }
   return (
     <Shell>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ width: 'min(440px, 100%)', margin: '8vh auto 0', padding: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>{mode === 'password' ? 'Sign in' : 'Email me a sign-in link'}</h1>
+        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>{mode === 'password' ? 'Sign in' : 'Reset your password'}</h1>
         {mode === 'password' ? (
           <form onSubmit={signIn} style={{ display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
             <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>For the Kutitap team.</p>
@@ -121,19 +122,19 @@ function Login() {
             <label className="field">Password<input className="input" name="password" type="password" autoComplete="current-password" /></label>
             {err && <p role="alert" style={{ margin: 0, color: '#C2002F', fontWeight: 600, fontSize: 14 }}>{err}</p>}
             <button className="btn btn-dark" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-            <button type="button" onClick={() => { setMode('link'); setErr(''); }} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', fontWeight: 600, fontSize: 14, textDecoration: 'underline', color: '#000' }}>First time, or forgot your password? Email me a sign-in link</button>
+            <button type="button" onClick={() => { setMode('forgot'); setErr(''); }} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', fontWeight: 600, fontSize: 14, textDecoration: 'underline', color: '#000' }}>Forgot password?</button>
           </form>
         ) : !sentTo ? (
-          <form onSubmit={sendLink} style={{ display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>We will email you a one-time link. Once you are in, you can set a password so you won’t need links again.</p>
+          <form onSubmit={sendReset} style={{ display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
+            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>Enter the admin email. We will send a link to choose a new password.</p>
             <label className="field">Email<input className="input" name="email" type="email" autoComplete="email" /></label>
             {err && <p role="alert" style={{ margin: 0, color: '#C2002F', fontWeight: 600, fontSize: 14 }}>{err}</p>}
-            <button className="btn btn-dark" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+            <button className="btn btn-dark" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
             <button type="button" className="btn btn-light" onClick={() => { setMode('password'); setErr(''); }}>Back to password sign-in</button>
           </form>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>If <strong>{sentTo}</strong> is a Kutitap admin, a sign-in link is on its way. Open it on this device. It works once and expires in an hour.</p>
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>If <strong>{sentTo}</strong> is a Kutitap admin, a reset link is on its way. Open it on this device to choose a new password. It works once and expires in an hour.</p>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>Nothing yet? Check your spam folder, or wait a minute and try again.</p>
             <button type="button" className="btn btn-light" style={{ alignSelf: 'flex-start' }} onClick={() => { setSentTo(''); setMode('password'); }}>Back to sign in</button>
           </div>
@@ -143,7 +144,7 @@ function Login() {
   );
 }
 
-function PasswordPanel({ first, onDone }: { first: boolean; onDone: () => void }) {
+function PasswordPanel({ first, recovering, onDone }: { first: boolean; recovering?: boolean; onDone: () => void }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [ok, setOk] = useState(false);
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const fd = new FormData(e.currentTarget);
@@ -159,7 +160,7 @@ function PasswordPanel({ first, onDone }: { first: boolean; onDone: () => void }
   return (
     <motion.form onSubmit={save} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} noValidate
       style={{ padding: 22, borderRadius: 20, background: '#000', color: '#fff', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <strong style={{ fontSize: 20 }}>{first ? 'Set a password so you can sign in normally next time' : 'Change your password'}</strong>
+      <strong style={{ fontSize: 20 }}>{recovering ? 'Choose a new password' : first ? 'Set a password so you can sign in normally next time' : 'Change your password'}</strong>
       {ok ? <p role="status" style={{ margin: 0, color: 'var(--sun)', fontWeight: 700 }}>Saved. Next time, sign in at /admin with your email and this password.</p> : (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
