@@ -117,11 +117,11 @@ function Inbox() {
   async function mark(m: Message, status: 'new' | 'read') { setRows((r) => r.map((x) => x.id === m.id ? { ...x, status } : x)); if (sb) await sb.from('messages').update({ status }).eq('id', m.id); }
   async function del(m: Message) { if (!confirm(`Delete the message from ${m.name}? This cannot be undone.`)) return; setRows((r) => r.filter((x) => x.id !== m.id)); if (sb) await sb.from('messages').delete().eq('id', m.id); }
   const list = rows.filter((r) => filter === 'all' || r.kind === filter);
-  const label = { streamer: 'Streamer', brand: 'Brand', hello: 'Hello' };
+  const label = { streamer: 'Streamer', brand: 'Brand', hello: 'Hello', updates: 'Updates list' };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {(['all', 'streamer', 'brand', 'hello'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={'btn ' + (filter === f ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>{f === 'all' ? `All (${rows.length})` : label[f]}</button>)}
+        {(['all', 'streamer', 'brand', 'hello', 'updates'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={'btn ' + (filter === f ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>{f === 'all' ? `All (${rows.length})` : label[f]}</button>)}
         <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14 }} onClick={load}>Refresh</button>
       </div>
       {list.length === 0 && <div className="card" style={{ padding: 28, color: 'var(--muted)' }}>No messages yet. New applications and enquiries from the site will appear here.</div>}

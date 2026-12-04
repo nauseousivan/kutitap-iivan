@@ -21,9 +21,20 @@ create table if not exists talent (
 
 create table if not exists messages (
   id uuid primary key default gen_random_uuid(), created_at timestamptz default now(),
-  kind text not null check (kind in ('streamer','brand','hello')), name text not null check (char_length(name) <= 200),
+  kind text not null check (kind in ('streamer','brand','hello','updates')), name text not null check (char_length(name) <= 200),
   email text not null check (char_length(email) <= 320), details jsonb default '{}'::jsonb,
   message text default '' check (char_length(message) <= 5000), status text default 'new' check (status in ('new','read')));
+
+-- Refuse floods: no more than 3 messages from the same email in 10 minutes
+create or replace function messages_throttle() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from messages where email = new.email and created_at > now() - interval '10 minutes') >= 3 then
+    raise exception 'Too many messages from this email';
+  end if;
+  return new;
+end $$;
+drop trigger if exists messages_throttle on messages;
+create trigger messages_throttle before insert on messages for each row execute function messages_throttle();
 
 alter table site_content enable row level security;
 alter table programmes enable row level security;

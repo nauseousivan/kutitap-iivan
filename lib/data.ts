@@ -16,7 +16,7 @@ export type HomeContent = {
   next_title: string; next_text: string;
 };
 export type Message = {
-  id: string; created_at: string; kind: 'streamer' | 'brand' | 'hello'; name: string; email: string;
+  id: string; created_at: string; kind: 'streamer' | 'brand' | 'hello' | 'updates'; name: string; email: string;
   details: Record<string, string>; message: string; status: 'new' | 'read';
 };
 

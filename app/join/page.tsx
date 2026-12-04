@@ -7,7 +7,7 @@ export const metadata = { title: 'Join Kutitap Collective' };
 
 export default async function Join({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
   const sp = await searchParams;
-  const initial = sp.as === 'brand' ? 'brand' : sp.as === 'hello' ? 'hello' : 'streamer';
+  const initial = sp.as === 'brand' ? 'brand' : sp.as === 'hello' ? 'hello' : sp.as === 'updates' ? 'updates' : 'streamer';
   return (
     <>
       <Nav />

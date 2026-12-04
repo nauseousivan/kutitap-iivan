@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useRef, useState } from 'react';
 import type { Programme } from '@/lib/data';
 import type { Block, Detail } from '@/lib/details';
-import { supabase } from '@/lib/db';
+import { sendMessage, Trap } from './ContactForm';
 import { Reveal, Sheet } from './Sections';
 import Sticker from './Sticker';
 import { Star } from './Nav';
@@ -142,12 +142,15 @@ function BlockView({ b, color }: { b: Block; color: string }) {
 }
 
 function Notify({ name }: { name: string }) {
-  const [done, setDone] = useState(false), [err, setErr] = useState('');
+  const [done, setDone] = useState(false), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const shown = useRef(Date.now());
   async function go(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') || '').trim();
+    e.preventDefault(); const fd = new FormData(e.currentTarget); const email = String(fd.get('email') || '').trim();
     if (!email.includes('@')) { setErr('Enter a valid email.'); return; }
-    const sb = supabase(); if (sb) await sb.from('messages').insert({ kind: 'hello', name: 'Notify me', email, message: `Please tell me when ${name} launches.`, details: { programme: name } });
-    setDone(true);
+    setErr(''); setBusy(true);
+    const problem = await sendMessage({ kind: 'updates', email, message: `Tell me when ${name} launches.`, details: { programme: name, role: 'Something else' }, website: fd.get('website'), elapsed: Date.now() - shown.current });
+    setBusy(false);
+    if (problem) setErr(problem); else setDone(true);
   }
   return (
     <Reveal>
@@ -156,9 +159,10 @@ function Notify({ name }: { name: string }) {
         <h2 className="h2" style={{ fontSize: 'clamp(34px, 4.4vw, 60px)', color: 'var(--sun)' }}>Be the first to know.</h2>
         <p style={{ margin: 0, fontSize: 18, opacity: .9 }}>Leave your email and we will tell you when {name} launches.</p>
         {done ? <p role="status" style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>Thanks! We will be in touch.</p> : (
-          <form onSubmit={go} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }} noValidate>
+          <form onSubmit={go} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', position: 'relative' }} noValidate>
+            <Trap />
             <label style={{ flex: '1 1 260px' }}><span style={{ position: 'absolute', left: -9999 }}>Email</span><input className="input" name="email" type="email" placeholder="you@email.com" style={{ width: '100%', border: 0 }} /></label>
-            <button className="btn btn-sun">Notify me</button>
+            <button className="btn btn-sun" disabled={busy}>{busy ? 'Sending…' : 'Notify me'}</button>
           </form>
         )}
         {err && <p role="alert" style={{ margin: 0, fontWeight: 600 }}>{err}</p>}

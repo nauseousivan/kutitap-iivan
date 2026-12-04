@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderTop: '1px solid rgba(255,255,255,.16)', paddingTop: 20, fontSize: 13, color: 'rgba(255,255,255,.6)' }}>
           <span>Kutitap Collective Limited · Registered in the Philippines (SEC) and in England and Wales, no. 15636941</span>
-          <span>© 2026 · <Link href="/admin">Admin</Link></span>
+          <span>© 2026 · <Link href="/privacy">Privacy</Link> · <Link href="/admin">Admin</Link></span>
         </div>
       </div>
     </footer>
