@@ -4,7 +4,8 @@ export type Block =
   | { type: 'gallery'; title: string; intro?: string; images: string[] }
   | { type: 'people'; title: string; intro?: string; items: { name: string; role: string }[]; images?: string[] }
   | { type: 'prizes'; title: string; intro?: string; items: { place: string; amount: string; note: string }[]; note?: string }
-  | { type: 'placeholder'; title: string; items: string[] };
+  | { type: 'placeholder'; title: string; items: string[] }
+  | { type: 'signup'; form: 'open_stage' | 'volunteer'; title: string; intro?: string; open: boolean };
 
 export type Detail = {
   status: 'live' | 'coming-soon';
@@ -46,22 +47,19 @@ export const details: Record<string, Detail> = {
   palooza: {
     status: 'live', hero: '/img/st/group.jpg',
     stats: [{ label: 'Editions', value: '2023 · 2025' }, { label: 'Last', value: '8–10 Feb 2025' }, { label: 'Entry', value: 'By invitation' }],
-    actions: [{ label: 'Register for the open stage', href: '/join?as=hello' }, { label: 'Volunteer', href: '/join?as=hello' }],
+    actions: [{ label: 'Sign up for the open stage', href: '#open-stage' }, { label: 'Volunteer', href: '#volunteer' }],
     blocks: [
       { type: 'steps', title: 'Agenda 2025', intro: 'Don Miguel Bonsai Farm and Private Resort, Bamban, Tarlac. Dress code: come as you are.', items: [
         { title: 'Sat 8 Feb', text: 'Palooza Pool Party (3–5 PM, live DJ), then Lounge & Legends: Mobile Legends battles and an open stage.' },
         { title: 'Sun 9 Feb', text: 'Dive In & Chill pool party until 2 PM, then the 2025 Soirée, Coachella theme: singing, dance, spoken poetry and drag.' },
         { title: 'Mon 10 Feb', text: 'Cheers to New Beginnings: farewell brunch.' } ] },
       { type: 'gallery', title: '2023 highlights', intro: 'Stellar performances, community connections, engaging activities and unforgettable moments.', images: ['/img/hl-22.jpg', '/img/hl-group4.jpg', '/img/hl-22-t1.jpg', '/img/hl-group4-t2.jpg', '/img/hl-22-t2.jpg', '/img/hl-group4-t0.jpg'] },
-      { type: 'cards', title: 'Open Stage', cols: 1, items: [{ title: 'Your moment on the mic', text: 'A platform to perform and showcase your talents to an audience: singing, dancing, poetry or stand-up. Detailed information to follow.' }] },
+      { type: 'signup', form: 'open_stage', title: 'Open Stage', intro: 'Your moment on the mic. Sing, dance, perform spoken poetry, drag or stand-up in front of the Palooza crowd. Tell us about your act and we will be in touch with your slot.', open: true },
       { type: 'people', title: 'Meet the team', intro: 'The people behind Weekend Palooza 2025.', images: ['/img/team-0.jpg', '/img/team-1.jpg', '/img/team-2.jpg', '/img/team-3.jpg'], items: [
         { name: 'Ian', role: 'Event Director' }, { name: 'Marco', role: 'Arts and Performance Director' }, { name: 'Pao', role: 'Public Relations' },
         { name: 'Zoren', role: 'Head of Culinary and Beverages' }, { name: 'Jayr Montehermoso', role: 'Public Relations' },
         { name: 'Jerome “Raven” Elento', role: 'Social Media Manager' }, { name: 'Grover Kim Quinto', role: 'Financial Controller and Auditor' } ] },
-      { type: 'cards', title: 'Volunteer with us', cols: 3, items: [
-        { title: 'Admin support', text: 'Paperwork, scheduling and event coordination.' }, { title: 'Social media', text: 'Create and share content across our platforms.' },
-        { title: 'Entertainment support', text: 'Backstage performer coordination and stage schedules.' }, { title: 'Tech & Wi-Fi', text: 'Set up and manage the event’s Wi-Fi and troubleshoot issues.' },
-        { title: 'Logistics', text: 'Manage supplies, coordinate deliveries and keep things running.' }, { title: 'Something else?', text: 'Tell us how you would like to help.' } ] },
+      { type: 'signup', form: 'volunteer', title: 'Volunteer with us', intro: 'Help run the weekend: admin support, social media, backstage, tech and Wi-Fi, or logistics. Pick what suits you and the days you are free.', open: true },
       { type: 'people', title: 'Sponsors', intro: 'The people who made the weekend happen.', images: ['/img/sp-1.jpg', '/img/sp-2.jpg'], items: [{ name: 'Juan Sikat', role: 'Sponsor' }, { name: 'Rappi', role: 'Sponsor' }] },
     ],
   },

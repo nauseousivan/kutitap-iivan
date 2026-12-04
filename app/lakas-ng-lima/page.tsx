@@ -49,6 +49,7 @@ export default async function LakasNgLima() {
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {open ? <Link href="/lakas-ng-lima/register" className="btn btn-dark">Register your team</Link> : <a href="https://www.facebook.com/houseofGTK" target="_blank" rel="noreferrer" className="btn btn-dark">Follow for the next season</a>}
                 <a href="#rules" className="btn btn-outline">Read the rules</a>
+                <Link href="/lakas-ng-lima/status" className="btn btn-outline">Check your registration</Link>
               </div>
             </div>
             <div style={{ position: 'relative', height: 'clamp(320px, 38vw, 500px)' }} aria-hidden="true">

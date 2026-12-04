@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/db';
+import { downloadCsv, today, when } from '@/lib/csv';
 import { eligibilityLabel, seedTournament, SLUG, type TeamRow, type Tournament } from '@/lib/tournament';
 
 const statuses = ['pending', 'approved', 'waitlist', 'rejected'] as const;
@@ -55,6 +56,14 @@ export default function LakasAdmin() {
     navigator.clipboard?.writeText(lines.join('\n')).then(() => flash('Roster copied.'));
   }
 
+  function exportCsv() {
+    const rows: (string | number)[][] = [];
+    list.forEach((tm) => tm.players.forEach((p, i) => rows.push([tm.ref, tm.team_name, statusLabel[tm.status], when(tm.created_at), tm.captain_name, tm.captain_email, tm.captain_mobile, tm.captain_messenger,
+      p.role === 'sub' ? 'Substitute' : `Player ${i + 1}`, p.ign, p.ml_id, p.server_id, p.kumu, eligibilityLabel[p.eligibility], tm.team_note, tm.admin_note])));
+    downloadCsv(`lakas-ng-lima-teams-${today()}.csv`, ['Reference', 'Team', 'Status', 'Registered', 'Team leader', 'Leader email', 'Leader mobile', 'Leader Messenger',
+      'Slot', 'In-game name', 'ML User ID', 'Server ID', 'Kumu', 'Mango Level 3', 'Team note', 'Organiser note'], rows);
+  }
+
   const counts = Object.fromEntries(statuses.map((s) => [s, teams.filter((x) => x.status === s).length])) as Record<TeamRow['status'], number>;
   const list = teams.filter((x) => filter === 'all' || x.status === filter);
   const set = (k: keyof Tournament) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setT({ ...t, [k]: e.target.value });
@@ -81,6 +90,7 @@ export default function LakasAdmin() {
         <button onClick={() => setFilter('all')} className={'btn ' + (filter === 'all' ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>All ({teams.length})</button>
         {statuses.map((s) => <button key={s} onClick={() => setFilter(s)} className={'btn ' + (filter === s ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>{statusLabel[s]} ({counts[s]})</button>)}
         <span style={{ marginLeft: 'auto', fontSize: 14, fontWeight: 600 }}>{counts.approved + counts.pending} of {t.max_teams} slots taken</span>
+        <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14 }} onClick={exportCsv} disabled={!list.length}>Download spreadsheet</button>
         <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14 }} onClick={load}>Refresh</button>
       </div>
 

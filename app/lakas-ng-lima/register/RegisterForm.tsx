@@ -80,7 +80,10 @@ export default function RegisterForm({ maxTeams }: { maxTeams: number }) {
         <strong style={{ fontSize: 40, fontWeight: 800, letterSpacing: '0.04em' }}>{done.ref}</strong>
       </div>
       <p style={{ margin: 0, color: 'var(--muted)' }}>Screenshot this and share it with your team. Quote it if you message House of GTK.</p>
-      <Link href="/lakas-ng-lima" className="btn btn-dark" style={{ alignSelf: 'flex-start' }}>Back to Lakas ng Lima</Link>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <Link href={`/lakas-ng-lima/status?ref=${done.ref}`} className="btn btn-dark">Check status any time</Link>
+        <Link href="/lakas-ng-lima" className="btn btn-outline">Back to Lakas ng Lima</Link>
+      </div>
     </motion.div>
   );
 

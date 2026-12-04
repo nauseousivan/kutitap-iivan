@@ -71,3 +71,4 @@ textarea.input { padding: 14px 16px; min-height: 120px; resize: vertical; }
 .kt-seen .kt-intro { display: none !important; }
 .kt-intro { animation: kt-intro-failsafe .3s 5s forwards; }
 @keyframes kt-intro-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.chip-radio:focus-visible + span { outline: 3px solid #000; outline-offset: 2px; }

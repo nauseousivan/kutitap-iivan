@@ -7,6 +7,7 @@ import type { Block, Detail } from '@/lib/details';
 import { sendMessage, Trap } from './ContactForm';
 import { Reveal, Sheet } from './Sections';
 import Sticker from './Sticker';
+import SignupForm from './SignupForm';
 import { Star } from './Nav';
 
 export default function ProgrammePage({ p, d, others }: { p: Programme; d: Detail; others: Programme[] }) {
@@ -51,7 +52,7 @@ export default function ProgrammePage({ p, d, others }: { p: Programme; d: Detai
           </div>
         )}
         <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 96, padding: '80px 0 120px' }}>
-          {d.blocks.map((b, i) => <BlockView key={i} b={b} color={p.color} />)}
+          {d.blocks.map((b, i) => <BlockView key={i} b={b} color={p.color} slug={p.slug} />)}
           {soon && <Notify name={p.name} />}
         </div>
       </Sheet>
@@ -85,7 +86,11 @@ function Head({ title, intro }: { title: string; intro?: string }) {
   );
 }
 
-function BlockView({ b, color }: { b: Block; color: string }) {
+function BlockView({ b, color, slug }: { b: Block; color: string; slug: string }) {
+  if (b.type === 'signup') return (
+    <section id={b.form === 'open_stage' ? 'open-stage' : 'volunteer'} style={{ scrollMarginTop: 110 }}><Head title={b.title} intro={b.intro} />
+      <SignupForm programme={slug} form={b.form} open={b.open} /></section>
+  );
   if (b.type === 'cards') return (
     <section><Head title={b.title} intro={b.intro} />
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${b.cols && b.cols >= 4 ? 190 : 260}px), 1fr))`, gap: 14 }}>

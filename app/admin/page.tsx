@@ -6,11 +6,14 @@ import { hasSupabase, supabase } from '@/lib/db';
 import { seedEvents, seedHome, seedProgrammes, seedTalent, type Message } from '@/lib/data';
 import { Logo } from '@/components/Nav';
 import LakasAdmin from '@/components/LakasAdmin';
+import ImageField from '@/components/admin/ImageField';
+import PageEditor from '@/components/admin/PageEditor';
+import { downloadCsv, today, when } from '@/lib/csv';
+import SignupsAdmin from '@/components/admin/SignupsAdmin';
 
 type Row = Record<string, unknown> & { id: string };
 type Field = { key: string; label: string; type?: 'text' | 'textarea' | 'number' | 'bool' | 'select' | 'image' | 'color'; options?: string[] };
 
-const IMAGES = ['/img/hl-22.jpg', '/img/hl-group4.jpg', '/img/hl-22-t0.jpg', '/img/hl-22-t1.jpg', '/img/hl-22-t2.jpg', '/img/hl-22-t3.jpg', '/img/hl-group4-t0.jpg', '/img/hl-group4-t2.jpg', '/img/team-0.jpg', '/img/team-1.jpg', '/img/team-2.jpg', '/img/team-3.jpg', '/img/sp-1.jpg', '/img/sp-2.jpg', '/img/cap-42.jpg', '/img/livestreaming.jpg', '/img/streamer-live.jpg', '/img/mlbb.jpg', '/img/party.jpg', '/img/gtk-logo.png', '/img/mothertony-logo.jpg'];
 
 const TABLES: Record<string, { label: string; fields: Field[]; seed: Row[]; title: string }> = {
   events: { label: 'Events', title: 'title', seed: seedEvents as unknown as Row[], fields: [
@@ -39,7 +42,7 @@ export default function Admin() {
   const sb = supabase();
   const [user, setUser] = useState<string | null>(hasSupabase ? null : 'demo');
   const [checking, setChecking] = useState(hasSupabase);
-  const [tab, setTab] = useState<'inbox' | 'lnl' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
+  const [tab, setTab] = useState<'inbox' | 'lnl' | 'signups' | 'pages' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
   const [hasPassword, setHasPassword] = useState(true);
   const [pwOpen, setPwOpen] = useState(false);
   const [recovering, setRecovering] = useState(false);
@@ -60,7 +63,7 @@ export default function Admin() {
       {sb && (!hasPassword || pwOpen) && <PasswordPanel first={!hasPassword} recovering={recovering} onDone={() => { setHasPassword(true); setPwOpen(false); setRecovering(false); }} />}
       {!hasSupabase && <div style={{ padding: '14px 18px', borderRadius: 16, background: '#FFF4D1', fontSize: 15, lineHeight: 1.5 }}><strong>Demo mode.</strong> Supabase isn&apos;t connected yet, so changes here are not saved after you refresh. Add the Supabase keys in Vercel to make the admin live.</div>}
       <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: 'rgba(18,18,40,.07)', alignSelf: 'flex-start', flexWrap: 'wrap' }}>
-        {([['inbox', 'Inbox'], ['lnl', 'Lakas ng Lima'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
+        {([['inbox', 'Inbox'], ['lnl', 'Lakas ng Lima'], ['signups', 'Palooza sign-ups'], ['pages', 'Programme pages'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{ position: 'relative', border: 0, background: 'transparent', padding: '10px 18px', borderRadius: 999, cursor: 'pointer', fontWeight: 600, fontSize: 15, color: 'var(--ink)' }}>
             {tab === k && <motion.span layoutId="admintab" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#fff', boxShadow: 'var(--shadow)' }} />}
             <span style={{ position: 'relative' }}>{l}</span>
@@ -71,6 +74,8 @@ export default function Admin() {
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .18 }}>
           {tab === 'inbox' && <Inbox />}
           {tab === 'home' && <HomeEditor />}
+          {tab === 'pages' && <PageEditor />}
+          {tab === 'signups' && <SignupsAdmin />}
           {tab === 'lnl' && <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}><LakasAdmin /><div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><strong style={{ fontSize: 20 }}>Hall of Fame</strong><TableEditor table="hall_of_fame" /></div></div>}
           {(tab === 'events' || tab === 'programmes' || tab === 'talent') && <TableEditor table={tab} />}
         </motion.div>
@@ -199,6 +204,9 @@ function Inbox() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {(['all', 'streamer', 'brand', 'hello', 'updates'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={'btn ' + (filter === f ? 'btn-dark' : 'btn-light')} style={{ minHeight: 40, fontSize: 14 }}>{f === 'all' ? `All (${rows.length})` : label[f]}</button>)}
         <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14 }} onClick={load}>Refresh</button>
+        <button className="btn btn-light" style={{ minHeight: 40, fontSize: 14, marginLeft: 'auto' }} disabled={!list.length} onClick={() => downloadCsv(`kutitap-inbox-${today()}.csv`,
+          ['Received', 'Type', 'Status', 'Name', 'Email', 'Message', 'Platform', 'What they stream', 'Channel', 'Company', 'Interested in', 'Role', 'Programme'],
+          list.map((m) => [when(m.created_at), label[m.kind], m.status === 'new' ? 'New' : 'Read', m.name, m.email, m.message, m.details?.platform, m.details?.category, m.details?.channel, m.details?.company, m.details?.interest, m.details?.role, m.details?.programme]))}>Download spreadsheet</button>
       </div>
       {list.length === 0 && <div className="card" style={{ padding: 28, color: 'var(--muted)' }}>No messages yet. New applications and enquiries from the site will appear here.</div>}
       {list.map((m) => (
@@ -230,15 +238,7 @@ function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange
   if (f.type === 'number') return <label className="field">{f.label}<input className="input" type="number" value={Number(value ?? 0)} onChange={(e) => onChange(Number(e.target.value))} /></label>;
   if (f.type === 'select') return <label className="field">{f.label}<select className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select></label>;
   if (f.type === 'color') return <label className="field">{f.label}<input className="input" type="color" value={String(value ?? '#5050F0')} onChange={(e) => onChange(e.target.value)} style={{ padding: 4 }} /></label>;
-  if (f.type === 'image') return (
-    <label className="field" style={{ gridColumn: '1 / -1' }}>{f.label}
-      <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        {value ? <img src={String(value)} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'cover' }} /> : null}
-        <input className="input" style={{ flex: 1 }} list="kt-images" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} placeholder="/img/… or an https:// image link" />
-      </span>
-      <datalist id="kt-images">{IMAGES.map((i) => <option key={i} value={i} />)}</datalist>
-    </label>
-  );
+  if (f.type === 'image') return <ImageField label={f.label} value={String(value ?? '')} onChange={onChange} />;
   return <label className="field">{f.label}<input className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} /></label>;
 }
 
