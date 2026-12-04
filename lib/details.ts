@@ -31,26 +31,16 @@ export const details: Record<string, Detail> = {
   gtk: {
     status: 'live', hero: '/img/st/game.jpg',
     stats: [{ label: 'Type', value: 'Non-profit' }, { label: 'Live on', value: 'Kumu' }, { label: 'Runs', value: 'Lakas ng Lima' }],
-    actions: [{ label: 'Watch on Kumu', href: 'https://kumu.live/gtk.' }, { label: 'Facebook', href: 'https://www.facebook.com/houseofGTK' }, { label: 'Instagram', href: 'https://www.instagram.com/houseofGTK' }],
+    actions: [{ label: 'Lakas ng Lima tournament', href: '/lakas-ng-lima' }, { label: 'Watch on Kumu', href: 'https://kumu.live/gtk.' }, { label: 'Facebook', href: 'https://www.facebook.com/houseofGTK' }, { label: 'Instagram', href: 'https://www.instagram.com/houseofGTK' }],
     blocks: [
       { type: 'cards', title: 'What we do', cols: 3, items: [
         { title: 'Program content', text: 'Consulting to make your shows more engaging, whether gaming, creative or just being yourself.' },
         { title: 'Seamless streams', text: 'Planning and organising streams so they run with a smooth flow.' },
         { title: 'Personal development', text: 'Confidence-building and mastering the art of audience engagement.' } ] },
-      { type: 'steps', title: 'Lakas ng Lima: how to join', intro: 'Our Mobile Legends: Bang Bang tournament for teams of five.', items: [
-        { title: 'Form a team', text: 'Five players and a team name.' },
-        { title: 'Follow', text: 'Gian Paolo (gianpaolo_) and House of GTK (gtk.) on Kumu, and HouseofGTK on Instagram and Facebook.' },
-        { title: 'Register', text: 'Each of the five players signs up on the form using the team name.' },
-        { title: 'Share', text: 'Like and share our posts on all platforms.' } ] },
-      { type: 'cards', title: 'Mechanics', cols: 2, items: [
-        { title: 'Kumu level', text: 'Every player needs a Kumu account at Mango Level 3, except players invited by the organisers or with special circumstances (message HouseofGTK on Messenger).' },
-        { title: 'Fair play', text: 'No in-game chat and no trash-talk by audio or chat, or the team is disqualified.' },
-        { title: 'Lobby', text: 'Do not invite anyone into the lobby without the organiser’s permission.' },
-        { title: 'Disputes', text: 'Raised to TonyOrthie, who consults a three-person committee. The decision is final.' } ] },
-      { type: 'prizes', title: 'Prizes', intro: 'Paid two days after the tournament, to the team leader’s account.', items: [
-        { place: 'Champion', amount: '₱3,000', note: '₱600 per player' }, { place: '2nd place', amount: '₱1,500', note: '₱300 per player' },
-        { place: '3rd place', amount: '₱375', note: 'per team' }, { place: '4th place', amount: '₱350', note: 'per team' } ] },
-      { type: 'placeholder', title: 'Hall of Fame', items: ['Champion team', 'Runner-up', 'Third place'] },
+      { type: 'cards', title: 'Lakas ng Lima', intro: 'Our Mobile Legends: Bang Bang tournament for teams of five. Champions take ₱3,000. Registration, rules, prizes and the Hall of Fame all live on its own page.', cols: 3, items: [
+        { title: 'Register as a team', text: 'The team leader signs up the whole team once, on the Lakas ng Lima page.' },
+        { title: 'Read the rules', text: 'Mango Level 3 on Kumu, no in-game chat, and the organisers have the final say.' },
+        { title: 'Prizes', text: '₱3,000 for the champions, ₱1,500 for second, ₱375 and ₱350 for third and fourth.' } ] },
     ],
   },
   palooza: {

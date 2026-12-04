@@ -13,7 +13,7 @@ export default function Footer() {
           <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap', fontSize: 15 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <strong style={{ fontWeight: 600, color: 'rgba(255,255,255,.6)', fontSize: 13 }}>Explore</strong>
-              <Link href="/#about">About</Link><Link href="/#programmes">Programmes</Link><Link href="/#events">Events</Link>
+              <Link href="/#about">About</Link><Link href="/#programmes">Programmes</Link><Link href="/#events">Events</Link><Link href="/lakas-ng-lima">Lakas ng Lima</Link>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <strong style={{ fontWeight: 600, color: 'rgba(255,255,255,.6)', fontSize: 13 }}>Get involved</strong>

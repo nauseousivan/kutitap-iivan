@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { hasSupabase, supabase } from '@/lib/db';
 import { seedEvents, seedHome, seedProgrammes, seedTalent, type Message } from '@/lib/data';
 import { Logo } from '@/components/Nav';
+import LakasAdmin from '@/components/LakasAdmin';
 
 type Row = Record<string, unknown> & { id: string };
 type Field = { key: string; label: string; type?: 'text' | 'textarea' | 'number' | 'bool' | 'select' | 'image' | 'color'; options?: string[] };
@@ -24,6 +25,9 @@ const TABLES: Record<string, { label: string; fields: Field[]; seed: Row[]; titl
     { key: 'name', label: 'Name' }, { key: 'handle', label: 'Kumu handle' }, { key: 'platform', label: 'Platform' }, { key: 'category', label: 'Category' },
     { key: 'bio', label: 'Short bio', type: 'textarea' }, { key: 'image_url', label: 'Photo', type: 'image' }, { key: 'live', label: 'Show as live', type: 'bool' },
     { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
+  hall_of_fame: { label: 'Hall of Fame entry', title: 'team_name', seed: [], fields: [
+    { key: 'team_name', label: 'Team name' }, { key: 'season', label: 'Season' }, { key: 'place', label: 'Place', type: 'select', options: ['Champion', '2nd place', '3rd place', '4th place', 'MVP'] },
+    { key: 'players', label: 'Players (optional)', type: 'textarea' }, { key: 'sort', label: 'Order', type: 'number' }, { key: 'visible', label: 'Show on site', type: 'bool' } ] },
 };
 const HOME_FIELDS: Field[] = [
   { key: 'hero_eyebrow', label: 'Hero label' }, { key: 'hero_title', label: 'Hero headline' }, { key: 'hero_text', label: 'Hero text', type: 'textarea' },
@@ -35,7 +39,7 @@ export default function Admin() {
   const sb = supabase();
   const [user, setUser] = useState<string | null>(hasSupabase ? null : 'demo');
   const [checking, setChecking] = useState(hasSupabase);
-  const [tab, setTab] = useState<'inbox' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
+  const [tab, setTab] = useState<'inbox' | 'lnl' | 'events' | 'programmes' | 'talent' | 'home'>('inbox');
   const [hasPassword, setHasPassword] = useState(true);
   const [pwOpen, setPwOpen] = useState(false);
   const [recovering, setRecovering] = useState(false);
@@ -56,7 +60,7 @@ export default function Admin() {
       {sb && (!hasPassword || pwOpen) && <PasswordPanel first={!hasPassword} recovering={recovering} onDone={() => { setHasPassword(true); setPwOpen(false); setRecovering(false); }} />}
       {!hasSupabase && <div style={{ padding: '14px 18px', borderRadius: 16, background: '#FFF4D1', fontSize: 15, lineHeight: 1.5 }}><strong>Demo mode.</strong> Supabase isn&apos;t connected yet, so changes here are not saved after you refresh. Add the Supabase keys in Vercel to make the admin live.</div>}
       <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: 'rgba(18,18,40,.07)', alignSelf: 'flex-start', flexWrap: 'wrap' }}>
-        {([['inbox', 'Inbox'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
+        {([['inbox', 'Inbox'], ['lnl', 'Lakas ng Lima'], ['events', 'Events'], ['programmes', 'Programmes'], ['talent', 'Talent'], ['home', 'Homepage text']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{ position: 'relative', border: 0, background: 'transparent', padding: '10px 18px', borderRadius: 999, cursor: 'pointer', fontWeight: 600, fontSize: 15, color: 'var(--ink)' }}>
             {tab === k && <motion.span layoutId="admintab" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#fff', boxShadow: 'var(--shadow)' }} />}
             <span style={{ position: 'relative' }}>{l}</span>
@@ -67,6 +71,7 @@ export default function Admin() {
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .18 }}>
           {tab === 'inbox' && <Inbox />}
           {tab === 'home' && <HomeEditor />}
+          {tab === 'lnl' && <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}><LakasAdmin /><div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><strong style={{ fontSize: 20 }}>Hall of Fame</strong><TableEditor table="hall_of_fame" /></div></div>}
           {(tab === 'events' || tab === 'programmes' || tab === 'talent') && <TableEditor table={tab} />}
         </motion.div>
       </AnimatePresence>
@@ -237,7 +242,7 @@ function FieldInput({ f, value, onChange }: { f: Field; value: unknown; onChange
   return <label className="field">{f.label}<input className="input" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} /></label>;
 }
 
-function TableEditor({ table }: { table: 'events' | 'programmes' | 'talent' }) {
+function TableEditor({ table }: { table: 'events' | 'programmes' | 'talent' | 'hall_of_fame' }) {
   const sb = supabase(); const cfg = TABLES[table];
   const [rows, setRows] = useState<Row[]>(sb ? [] : cfg.seed);
   const [edit, setEdit] = useState<Row | null>(null);
