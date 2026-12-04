@@ -84,22 +84,36 @@ function Shell({ children, user, onSignOut }: { children: React.ReactNode; user?
 }
 
 function Login() {
-  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  async function go(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true); setErr('');
-    const { error } = await supabase()!.auth.signInWithPassword({ email: String(fd.get('email')), password: String(fd.get('password')) });
-    setBusy(false); if (error) setErr('That email and password did not match an admin account.');
+  // No passwords: Supabase emails a one-time sign-in link to emails that are already admins.
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [sentTo, setSentTo] = useState('');
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') || '').trim();
+    if (!email.includes('@')) { setErr('Enter your email.'); return; }
+    setBusy(true); setErr('');
+    const { error } = await supabase()!.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/admin' } });
+    setBusy(false);
+    if (error && /rate|seconds/i.test(error.message)) { setErr('Please wait a minute before asking for another link.'); return; }
+    setSentTo(email); // same answer for every email, so nobody can check who is an admin
   }
   return (
     <Shell>
-      <motion.form onSubmit={go} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ width: 'min(420px, 100%)', margin: '8vh auto 0', padding: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>Sign in</h1>
-        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>For the Kutitap team only.</p>
-        <label className="field">Email<input className="input" name="email" type="email" autoComplete="username" required /></label>
-        <label className="field">Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
-        {err && <p role="alert" style={{ margin: 0, color: '#B0135F', fontWeight: 600, fontSize: 14 }}>{err}</p>}
-        <button className="btn btn-dark" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      </motion.form>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ width: 'min(440px, 100%)', margin: '8vh auto 0', padding: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>Sign in</h1>
+        {!sentTo ? (
+          <form onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: 16 }} noValidate>
+            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>For the Kutitap team. Enter your email and we will send you a sign-in link. No password needed.</p>
+            <label className="field">Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
+            {err && <p role="alert" style={{ margin: 0, color: '#C2002F', fontWeight: 600, fontSize: 14 }}>{err}</p>}
+            <button className="btn btn-dark" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+          </form>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>If <strong>{sentTo}</strong> is a Kutitap admin, a sign-in link is on its way. Open it on this device. It works once and expires in an hour.</p>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>Nothing yet? Check your spam folder, or wait a minute and try again.</p>
+            <button type="button" className="btn btn-light" style={{ alignSelf: 'flex-start' }} onClick={() => { setSentTo(''); setErr(''); }}>Use another email</button>
+          </div>
+        )}
+      </motion.div>
     </Shell>
   );
 }

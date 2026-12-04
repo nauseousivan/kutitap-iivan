@@ -42,6 +42,12 @@ alter table events enable row level security;
 alter table talent enable row level security;
 alter table messages enable row level security;
 
+-- Let the website's public key reach these tables (row level security below still decides what each person can do)
+grant usage on schema public to anon, authenticated;
+grant select on site_content, programmes, events, talent to anon, authenticated;
+grant insert on messages to anon, authenticated;
+grant select, insert, update, delete on site_content, programmes, events, talent, messages to authenticated;
+
 -- Public read of visible content
 create policy "public read content" on site_content for select using (true);
 create policy "public read programmes" on programmes for select using (visible);
