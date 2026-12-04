@@ -3,6 +3,7 @@ import Hero from '@/components/Hero';
 import { About, Events, Moments, Programmes, Reveal, Services, Sheet } from '@/components/Sections';
 import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
+import Intro from '@/components/Intro';
 import { loadSite } from '@/lib/db';
 
 export const revalidate = 30;
@@ -11,6 +12,7 @@ export default async function Home() {
   const { home, programmes, events, talent } = await loadSite();
   return (
     <>
+      <Intro />
       <Nav />
       <main>
         <Hero home={home} />

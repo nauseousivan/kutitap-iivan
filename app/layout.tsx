@@ -11,7 +11,10 @@ export const viewport: Viewport = { themeColor: '#FFC21A' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('kt-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('kt-seen')}catch(e){}" }} />
+      </head>
       <body>{children}</body>
     </html>
   );
