@@ -97,6 +97,8 @@ function Login() {
     setBusy(true); setErr('');
     const { error } = await supabase()!.auth.signInWithPassword({ email, password });
     setBusy(false);
+    // Signing in with a password proves one is set, so don't ask to set one again.
+    if (!error) { await supabase()!.auth.updateUser({ data: { has_password: true } }); return; }
     if (error) setErr('That email and password don’t match. First time here, or forgot it? Use “Email me a sign-in link” below.');
   }
   async function sendLink(e: React.FormEvent<HTMLFormElement>) {
